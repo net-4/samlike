@@ -71,7 +71,7 @@ With `samlike` built into net4/browser, I can effectively set up event listeners
 .text:
     mov rbp, rsp; stack pointers
 
-    mov r0, $id
+    lea r0, $id
     call geby
 
     lea rdi, $el_struct
