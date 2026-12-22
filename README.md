@@ -95,8 +95,8 @@ With `samlike` built into net4/browser, I can effectively set up event listeners
     ret
 
 callback:
-    ; stack top is element struct's size (4-byte)
-    ; next `r0` bytes are the element's struct
+    ; stack top is element struct's size (X, 4-byte)
+    ; next `X` bytes are the element's struct
     lea r0, $msg
     call print_string
 
