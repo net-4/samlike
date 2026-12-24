@@ -30,6 +30,7 @@ static struct __sam_i4 _ispl (samuint_t);
 static samuint_t _ijin (struct __sam_i4);
 
 static struct __sam_i4 _next4 ();
+static struct __sam_i2 _next2 ();
 
 SAMLIKE_API flags_t
 sam_flags_new ()
@@ -186,8 +187,8 @@ _emulate_one ()
 
     case OPC_JUMP_ABS:
       {
-        struct __sam_i4 n4 = _next4 ();
-        samuint_t j = _ijin (n4);
+        struct __sam_i2 n2 = _next2 ();
+        samuint_t j = ((samuint_t)n2.b) | (((samuint_t)n2.a) << 8);
 
         CPU->ip = j;
       }
@@ -319,6 +320,21 @@ _next4 ()
   r.b = v;
   r.c = w;
   r.d = x;
+
+  return r;
+}
+
+static struct __sam_i2
+_next2 ()
+{
+  samuchar_t u, v;
+
+  u = NEXT;
+  v = NEXT;
+
+  struct __sam_i2 r;
+  r.a = u;
+  r.b = v;
 
   return r;
 }
