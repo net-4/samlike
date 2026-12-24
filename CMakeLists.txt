@@ -10,4 +10,6 @@ add_subdirectory(tests)
 add_library(samlike STATIC
   header.h
   samtypes.h
+  sammem.h sammem.c
+  cpu.h cpu.c
   samlike.h samlike.c)

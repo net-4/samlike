@@ -1,12 +1,13 @@
 #if !defined(SAMLIKE_HEADER_H)
 #define SAMLIKE_HEADER_H
 
-#include "assert.h"
-#include "ctype.h"
-#include "stdarg.h"
-#include "stdio.h"
-#include "stdlib.h"
-#include "string.h"
+#include <assert.h>
+#include <ctype.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #if !defined(SAMLIKE_API)
 #define SAMLIKE_API

@@ -1,0 +1,43 @@
+#if !defined(SAMLIKE_CPU_H)
+#define SAMLIKE_CPU_H
+
+#include "header.h"
+#include "sammem.h"
+#include "samtypes.h"
+
+enum RegisterFlags
+{
+  RF_CF = 1,
+  RF_ZF = 2,
+  RF_COUNT
+};
+
+typedef struct __sam_rf_str
+{
+  samint_t v[RF_COUNT];
+
+} flags_t;
+
+typedef struct __sam_cpu_str
+{
+  sammem_t mem;
+  reg_t reg;
+
+  flags_t flag;
+
+  samuint_t ip;
+
+} cpu_t;
+
+#if defined(__cplusplus)
+extern "C"
+{
+#endif
+
+  SAMLIKE_API flags_t sam_flags_new ();
+
+#if defined(__cplusplus)
+}
+#endif
+
+#endif
