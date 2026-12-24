@@ -11,9 +11,10 @@ main (int argc, char **argv)
 {
   cpu_t c = sam_cpu_new ();
 
-  samuchar_t code[] = { OPC_MOVI, 5, 0, 0, 0, 12, 0 };
+  samuchar_t *p = &c.mem.v[MEMORY_LOCATION_TEXT];
 
-  memcpy (&c.mem.v[MEMORY_LOCATION_TEXT], code, sizeof (code));
+  p = sam_cpu_append_insts (sam_opc_movi (5, 12), p);
+  p = sam_cpu_append_insts (sam_opc_movi (6, 37), p);
 
   sam_cpu_emulate (&c);
 

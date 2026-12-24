@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static cpu_t *_cpu = NULL;
 
@@ -320,4 +321,12 @@ _next4 ()
   r.d = x;
 
   return r;
+}
+
+SAMLIKE_API samuchar_t *
+sam_cpu_append_insts (struct __sam_inst_buf *b, samuchar_t *s)
+{
+  memcpy (s, b->v, b->len);
+
+  return s + b->len;
 }

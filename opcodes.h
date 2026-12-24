@@ -19,13 +19,13 @@ enum Opcodes
   OPC_COUNT
 };
 
-struct __sam_inst
+struct __sam_inst_buf
 {
   samuchar_t v[31];
   samuchar_t len;
 };
 
-typedef struct __sam_inst *si_ret;
+typedef struct __sam_inst_buf *si_ret;
 
 #if defined(__cplusplus)
 extern "C"

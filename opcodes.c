@@ -4,40 +4,43 @@
  * we use one buffer to store instruction
  * codes so memory doesn't skyrocket
  */
-static struct __sam_inst _inst_buffer;
+static struct __sam_inst_buf _inst_buffer;
 
 #define IB (_inst_buffer)
 
 SAMLIKE_API si_ret
 sam_opc_movi (samuchar_t u, samuint_t v)
 {
-  IB.v[0] = u;
-  IB.v[4] = v & 0xFF;
-  IB.v[3] = (v >> 8) & 0xFF;
-  IB.v[2] = (v >> 16) & 0xFF;
-  IB.v[1] = (v >> 24) & 0xFF;
+  IB.v[0] = OPC_MOVI;
+  IB.v[1] = u;
+  IB.v[5] = v & 0xFF;
+  IB.v[4] = (v >> 8) & 0xFF;
+  IB.v[3] = (v >> 16) & 0xFF;
+  IB.v[2] = (v >> 24) & 0xFF;
 
-  IB.len = 5;
+  IB.len = 6;
   return &IB;
 }
 
 SAMLIKE_API si_ret
 sam_opc_movrr (samuchar_t u, samuchar_t v)
 {
-  IB.v[0] = u;
-  IB.v[1] = v;
+  IB.v[0] = OPC_MOV_R_R;
+  IB.v[1] = u;
+  IB.v[2] = v;
 
-  IB.len = 2;
+  IB.len = 3;
   return &IB;
 }
 
 SAMLIKE_API si_ret
 sam_opc_leai (samuchar_t u, samuint_t v)
 {
-  IB.v[0] = u;
-  IB.v[1] = v;
+  IB.v[0] = OPC_LEAI;
+  IB.v[1] = u;
+  IB.v[2] = v;
 
-  IB.len = 2;
+  IB.len = 3;
   return &IB;
 }
 

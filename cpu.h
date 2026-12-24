@@ -55,6 +55,9 @@ extern "C"
 
   SAMLIKE_API void sam_cpu_emulate (cpu_t *);
 
+  SAMLIKE_API samuchar_t *sam_cpu_append_insts (struct __sam_inst_buf *,
+                                                samuchar_t *);
+
 #if defined(__cplusplus)
 }
 #endif
