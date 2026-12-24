@@ -39,6 +39,8 @@ extern "C"
 
   SAMLIKE_API cpu_t sam_cpu_new ();
 
+  SAMLIKE_API void sam_cpu_emulate (cpu_t *);
+
 #if defined(__cplusplus)
 }
 #endif
