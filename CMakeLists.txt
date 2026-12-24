@@ -12,4 +12,5 @@ add_library(samlike STATIC
   samtypes.h
   sammem.h sammem.c
   cpu.h cpu.c
+  opcodes.h opcodes.c
   samlike.h samlike.c)

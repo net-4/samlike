@@ -2,6 +2,7 @@
 #define SAMLIKE_CPU_H
 
 #include "header.h"
+#include "opcodes.h"
 #include "sammem.h"
 #include "samtypes.h"
 
@@ -35,6 +36,8 @@ extern "C"
 #endif
 
   SAMLIKE_API flags_t sam_flags_new ();
+
+  SAMLIKE_API cpu_t sam_cpu_new ();
 
 #if defined(__cplusplus)
 }
