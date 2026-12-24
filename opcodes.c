@@ -86,12 +86,10 @@ sam_opc_jumpabs (samuint_t u)
 {
   IB.v[0] = OPC_JUMP_ABS;
 
-  IB.v[4] = u & 0xFF;
-  IB.v[3] = (u >> 8) & 0xFF;
-  IB.v[2] = (u >> 16) & 0xFF;
-  IB.v[1] = (u >> 24) & 0xFF;
+  IB.v[2] = u & 0xFF;
+  IB.v[1] = (u >> 8) & 0xFF;
 
-  IB.len = 5;
+  IB.len = 3;
 
   return &IB;
 }
