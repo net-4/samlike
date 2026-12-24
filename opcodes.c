@@ -93,3 +93,29 @@ sam_opc_jumpabs (samuint_t u)
 
   return &IB;
 }
+
+SAMLIKE_API si_ret
+sam_opc_addrr (samuchar_t u, samuchar_t v)
+{
+  IB.v[0] = OPC_ADD_R_R;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+
+  IB.len = 3;
+
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_subrr (samuchar_t u, samuchar_t v)
+{
+  IB.v[0] = OPC_SUB_R_R;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+
+  IB.len = 3;
+
+  return &IB;
+}

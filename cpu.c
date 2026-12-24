@@ -4,6 +4,7 @@
 #include "sammem.h"
 #include "samtypes.h"
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,8 +12,9 @@
 static cpu_t *_cpu = NULL;
 
 #define CPU (_cpu)
-#define REG(X) (CPU->reg.v[(X)])
+#define REG(X) (CPU->reg.v[(X) - 1])
 #define MEMORY(X) (CPU->mem.v[(X)])
+#define FLAGS(X) (CPU->flag.v[(X)])
 
 #define NEXT (CPU->mem.v[++CPU->ip])
 
@@ -85,7 +87,7 @@ _emulate_one ()
     case OPC_MOVI:
       {
         /* registers are 1-indexed */
-        samuchar_t u = NEXT - 1; /* register */
+        samuchar_t u = NEXT; /* register */
 
         samuchar_t p = NEXT;
         samuchar_t q = NEXT;
@@ -111,8 +113,8 @@ _emulate_one ()
 
     case OPC_MOV_R_R:
       {
-        samuchar_t u = NEXT - 1;
-        samuchar_t v = NEXT - 1;
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
 
         dbg (printf ("movrr\tu = %d\tv = %d\n", u, v));
 
@@ -191,6 +193,65 @@ _emulate_one ()
         samuint_t j = ((samuint_t)n2.b) | (((samuint_t)n2.a) << 8);
 
         CPU->ip = j;
+      }
+      break;
+
+    case OPC_ADD_R_R:
+      {
+        samuint_t u = NEXT;
+        samuint_t v = NEXT;
+
+        samuint_t uu = REG (u);
+        samuint_t vv = REG (v);
+
+        samuint_t w = uu + vv;
+
+        dbg (printf ("addrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tvv = "
+                     "%d\n\t\tw = %d\n",
+                     u, v, uu, vv, w));
+
+        if (w < uu || w < vv)
+          {
+            /* overflow */
+            FLAGS (RF_CF) = 1;
+          }
+
+        if (w == 0)
+          {
+            /* answer is 0 */
+            FLAGS (RF_ZF) = 1;
+          }
+
+        REG (u) = w;
+      }
+      break;
+
+    case OPC_SUB_R_R:
+      {
+        samuint_t u = NEXT;
+        samuint_t v = NEXT;
+
+        samuint_t uu = REG (u);
+        samuint_t vv = REG (v);
+
+        samuint_t w = uu - vv;
+
+        dbg (printf ("addrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tvv = "
+                     "%d\n\t\tw = %d\n",
+                     u, v, uu, vv, w));
+
+        if (uu < vv)
+          {
+            /* overflow */
+            FLAGS (RF_CF) = 1;
+          }
+
+        if (w == 0)
+          {
+            FLAGS (RF_ZF) = 1;
+          }
+
+        REG (u) = w;
       }
       break;
 

@@ -16,6 +16,8 @@ enum Opcodes
   OPC_PUSHI = 8,
   OPC_POP = 9,
   OPC_JUMP_ABS = 10, /* 2-byte jump address */
+  OPC_ADD_R_R = 11,
+  OPC_SUB_R_R = 12,
   OPC_COUNT
 };
 
@@ -36,6 +38,8 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_movrr (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_leai (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_jumpabs (samuint_t);
+  SAMLIKE_API si_ret sam_opc_addrr (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_subrr (samuchar_t, samuchar_t);
 
   /* TODO */
   SAMLIKE_API si_ret sam_opc_call ();

@@ -15,7 +15,8 @@ main (int argc, char **argv)
 
   p = sam_cpu_append_insts (sam_opc_movi (5, 12), p);
   p = sam_cpu_append_insts (sam_opc_movi (6, 37), p);
-  p = sam_cpu_append_insts (sam_opc_jumpabs (MEMORY_LOCATION_TEXT - 1), p);
+  // p = sam_cpu_append_insts (sam_opc_jumpabs (MEMORY_LOCATION_TEXT - 1), p);
+  p = sam_cpu_append_insts (sam_opc_addrr (5, 6), p);
 
   sam_cpu_emulate (&c);
 
