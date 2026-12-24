@@ -3,4 +3,9 @@
 
 #include "header.h"
 
+#include "cpu.h"
+#include "opcodes.h"
+#include "sammem.h"
+#include "samtypes.h"
+
 #endif

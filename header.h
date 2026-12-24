@@ -22,8 +22,16 @@
 
 #if SAMLIKE_BUILD_TYPE == SAMLIKE_BUILD_DEBUG
 #define here printf ("%s: %d [%s]\n", __FILE__, __LINE__, __FUNCTION__)
+#define dbg(X)                                                                \
+  do                                                                          \
+    {                                                                         \
+      here;                                                                   \
+      X;                                                                      \
+    }                                                                         \
+  while (0);
 #else
 #define here
+#define dbg(X)
 #endif
 
 #endif

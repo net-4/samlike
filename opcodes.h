@@ -6,7 +6,7 @@
 
 enum Opcodes
 {
-  OPC_MOVI = 1,    /* mov reg, imm */
+  OPC_MOVI = 1,    /* mov reg, imm32 */
   OPC_MOV_R_R = 2, /* mov reg1, reg2 */
   OPC_LEAI = 3,    /* lea reg, imm/label */
   OPC_CALL = 4,
@@ -18,5 +18,35 @@ enum Opcodes
   OPC_JUMP_ABS = 10, /* 4-byte jump address */
   OPC_COUNT
 };
+
+struct __sam_inst
+{
+  samuchar_t v[31];
+  samuchar_t len;
+};
+
+typedef struct __sam_inst *si_ret;
+
+#if defined(__cplusplus)
+extern "C"
+{
+#endif
+
+  SAMLIKE_API si_ret sam_opc_movi (samuchar_t, samuint_t);
+  SAMLIKE_API si_ret sam_opc_movrr (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_leai (samuchar_t, samuint_t);
+
+  /* TODO */
+  SAMLIKE_API si_ret sam_opc_call ();
+  SAMLIKE_API si_ret sam_opc_ret ();
+  SAMLIKE_API si_ret sam_opc_nop ();
+  SAMLIKE_API si_ret sam_opc_pushr ();
+  SAMLIKE_API si_ret sam_opc_pushi ();
+  SAMLIKE_API si_ret sam_opc_pop ();
+  SAMLIKE_API si_ret sam_opc_jumpabs ();
+
+#if defined(__cplusplus)
+}
+#endif
 
 #endif

@@ -45,7 +45,7 @@ sam_cpu_new ()
   cpu_t s;
   s.flag = sam_flags_new ();
 
-  s.ip = MEMORY_LOCATION_TEXT;
+  s.ip = MEMORY_LOCATION_TEXT - 1;
 
   s.mem = sammem_new ();
   s.reg = sammem_reg_new ();
@@ -60,14 +60,18 @@ sam_cpu_emulate (cpu_t *c)
 
   REG (REG_RSP) = MEMORY_LOCATION_STACK_TOP;
 
-  while (1)
+  while (MEMORY (CPU->ip + 1))
     _emulate_one ();
+
+  printf ("stopped at ip=%d\n", CPU->ip);
 }
 
 void
 _emulate_one ()
 {
-  samuchar_t op = CPU->mem.v[CPU->ip];
+  samuchar_t op = CPU->mem.v[++CPU->ip];
+
+  dbg (printf ("op = %d\n", op));
 
   switch (op)
     {
@@ -78,15 +82,20 @@ _emulate_one ()
        */
     case OPC_MOVI:
       {
-        samuchar_t u = NEXT; /* register */
+        /* registers are 1-indexed */
+        samuchar_t u = NEXT - 1; /* register */
 
         samuchar_t p = NEXT;
         samuchar_t q = NEXT;
         samuchar_t r = NEXT;
         samuchar_t s = NEXT;
 
-        samuint_t v = s || (((samuint_t)r) << 8) || (((samuint_t)r) << 16)
-                      || (((samuint_t)p) << 24);
+        samuint_t v = ((samuint_t)s) | (((samuint_t)r) << 8)
+                      | (((samuint_t)r) << 16) | (((samuint_t)p) << 24);
+
+        dbg (printf ("movi\t\tu = %d\n\t\tp = %d\n\t\tq = %d\n\t\tr = "
+                     "%d\n\t\ts = %d\n\t\tv = %d\n",
+                     u, p, q, r, s, v));
 
         if (u >= REG_COUNT)
           {
@@ -100,8 +109,10 @@ _emulate_one ()
 
     case OPC_MOV_R_R:
       {
-        samuchar_t u = NEXT;
-        samuchar_t v = NEXT;
+        samuchar_t u = NEXT - 1;
+        samuchar_t v = NEXT - 1;
+
+        dbg (printf ("movrr\tu = %d\tv = %d\n", u, v));
 
         REG (u) = REG (v);
       }
@@ -116,8 +127,8 @@ _emulate_one ()
         samuchar_t r = NEXT;
         samuchar_t s = NEXT;
 
-        samuint_t v = s || (((samuint_t)r) << 8) || (((samuint_t)r) << 16)
-                      || (((samuint_t)p) << 24);
+        samuint_t v = s | (((samuint_t)r) << 8) | (((samuint_t)r) << 16)
+                      | (((samuint_t)p) << 24);
 
         REG (u) = v;
       }
