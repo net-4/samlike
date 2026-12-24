@@ -15,6 +15,7 @@ enum Opcodes
   OPC_PUSH_R = 7,
   OPC_PUSHI = 8,
   OPC_POP = 9,
+  OPC_JUMP_ABS = 10, /* 4-byte jump address */
   OPC_COUNT
 };
 

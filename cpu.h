@@ -30,6 +30,20 @@ typedef struct __sam_cpu_str
 
 } cpu_t;
 
+struct __sam_i2
+{
+  samuchar_t a;
+  samuchar_t b;
+};
+
+struct __sam_i4
+{
+  samuchar_t a;
+  samuchar_t b;
+  samuchar_t c;
+  samuchar_t d;
+};
+
 #if defined(__cplusplus)
 extern "C"
 {

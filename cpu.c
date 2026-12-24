@@ -3,16 +3,30 @@
 #include "opcodes.h"
 #include "sammem.h"
 #include "samtypes.h"
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 static cpu_t *_cpu = NULL;
 
 #define CPU (_cpu)
+#define REG(X) (CPU->reg.v[(X)])
+#define MEMORY(X) (CPU->mem.v[(X)])
 
 #define NEXT (CPU->mem.v[++CPU->ip])
 
 static void _emulate_one ();
+
+static void _stack_push1 (samuchar_t);
+static void _stack_push2 (samuchar_t, samuchar_t);
+static void _stack_push4 (samuchar_t, samuchar_t, samuchar_t, samuchar_t);
+
+static samuchar_t _stack_pop1 ();
+static struct __sam_i2 _stack_pop2 ();
+static struct __sam_i4 _stack_pop4 ();
+
+static struct __sam_i4 _ispl (samuint_t);
+static samuint_t _ijin (struct __sam_i4);
 
 SAMLIKE_API flags_t
 sam_flags_new ()
@@ -41,6 +55,8 @@ SAMLIKE_API void
 sam_cpu_emulate (cpu_t *c)
 {
   _cpu = c;
+
+  REG (REG_RSP) = MEMORY_LOCATION_STACK_TOP;
 
   while (1)
     _emulate_one ();
@@ -76,11 +92,191 @@ _emulate_one ()
             exit (-1);
           }
 
-        CPU->reg.v[u] = v;
+        REG (u) = v;
+      }
+      break;
+
+    case OPC_MOV_R_R:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
+
+        REG (u) = REG (v);
+      }
+      break;
+
+    case OPC_LEAI:
+      {
+        samuchar_t u = NEXT;
+
+        samuchar_t p = NEXT;
+        samuchar_t q = NEXT;
+        samuchar_t r = NEXT;
+        samuchar_t s = NEXT;
+
+        samuint_t v = s || (((samuint_t)r) << 8) || (((samuint_t)r) << 16)
+                      || (((samuint_t)p) << 24);
+
+        REG (u) = v;
+      }
+      break;
+
+    case OPC_CALL:
+      {
+        /* push ip to stack */
+        struct __sam_i4 ip_split = _ispl (CPU->ip);
+        _stack_push4 (ip_split.a, ip_split.b, ip_split.c, ip_split.d);
+      }
+      break;
+
+    case OPC_RET:
+      {
+        /* pop ip from stack */
+        struct __sam_i4 ip_old = _stack_pop4 ();
+        samuint_t ip_old_jn = _ijin (ip_old);
+
+        CPU->ip = ip_old_jn;
+      }
+      break;
+
+    case OPC_NOP:
+      break;
+
+    case OPC_POP:
+      {
+        /**
+         * pop takes no arguments
+         * pops to r0
+         * also, pops 1 byte
+         */
+
+        REG (REG_R0) = _stack_pop1 ();
+      }
+      break;
+
+    case OPC_PUSH_R:
+      {
+        samuchar_t u = NEXT;
+
+        assert (u < REG_COUNT);
+        _stack_push1 (REG (u) & 0xFF);
+      }
+      break;
+
+    case OPC_PUSHI:
+      {
+        samuchar_t u = NEXT;
+        _stack_push1 (u);
       }
       break;
 
     default:
       break;
     }
+}
+
+static void
+_stack_push1 (samuchar_t u)
+{
+  samuint_t rsp = REG (REG_RSP);
+
+  MEMORY (rsp) = u;
+  REG (REG_RSP) = rsp - 1;
+}
+
+static void
+_stack_push2 (samuchar_t u, samuchar_t v)
+{
+  samuint_t rsp = REG (REG_RSP);
+
+  _stack_push1 (u);
+  _stack_push1 (v);
+
+  assert (REG (REG_RSP) == rsp - 2);
+}
+
+static void
+_stack_push4 (samuchar_t u, samuchar_t v, samuchar_t w, samuchar_t x)
+{
+  samuint_t rsp = REG (REG_RSP);
+
+  _stack_push2 (u, v);
+  _stack_push2 (w, x);
+
+  assert (REG (REG_RSP) == rsp - 4);
+}
+
+static struct __sam_i4
+_ispl (samuint_t i)
+{
+  struct __sam_i4 r;
+
+#if MEMORY_ENDIANNESS == MEMORY_ENDIANNESS_BIG
+  r.d = i & 0xFF;
+  r.c = (i >> 8) & 0xFF;
+  r.b = (i >> 16) & 0xFF;
+  r.a = (i >> 24) & 0xFF;
+#elif MEMORY_ENDIANNESS == MEMORY_ENDIANNESS_LITTLE
+  r.a = i & 0xFF;
+  r.b = (i >> 8) & 0xFF;
+  r.c = (i >> 16) & 0xFF;
+  r.d = (i >> 24) & 0xFF;
+#endif
+
+  return r;
+}
+
+static samuint_t
+_ijin (struct __sam_i4 i)
+{
+  samuint_t v;
+
+#if MEMORY_ENDIANNESS == MEMORY_ENDIANNESS_BIG
+  v = i.d;
+  v |= ((samuint_t)i.c) << 8;
+  v |= ((samuint_t)i.b) << 16;
+  v |= ((samuint_t)i.a) << 24;
+#elif MEMORY_ENDIANNESS == MEMORY_ENDIANNESS_LITTLE
+  v = i.a;
+  v |= ((samuint_t)i.b) << 8;
+  v |= ((samuint_t)i.c) << 16;
+  v |= ((samuint_t)i.d) << 24;
+#endif
+
+  return v;
+}
+
+static samuchar_t
+_stack_pop1 ()
+{
+  samuint_t rsp = REG (REG_RSP);
+  samuchar_t u = MEMORY (++rsp);
+
+  REG (REG_RSP) = rsp;
+  return u;
+}
+
+static struct __sam_i2
+_stack_pop2 ()
+{
+  samuint_t rsp = REG (REG_RSP);
+
+  samuchar_t u = _stack_pop1 (), v = _stack_pop1 ();
+  struct __sam_i2 r = { .a = u, .b = v };
+
+  assert (REG (REG_RSP) == rsp + 2);
+
+  return r;
+}
+static struct __sam_i4
+_stack_pop4 ()
+{
+  samuint_t rsp = REG (REG_RSP);
+
+  struct __sam_i2 u = _stack_pop2 (), v = _stack_pop2 ();
+  struct __sam_i4 r = { .a = u.a, .b = u.b, .c = v.a, .d = v.b };
+
+  assert (REG (REG_RSP) == rsp + 4);
+
+  return r;
 }
