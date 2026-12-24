@@ -22,6 +22,11 @@
 /* stack grows down */
 #define MEMORY_LOCATION_STACK_TOP 32767
 
+#define MEMORY_ENDIANNESS_BIG 1
+#define MEMORY_ENDIANNESS_LITTLE 2
+
+#define MEMORY_ENDIANNESS MEMORY_ENDIANNESS_BIG
+
 enum SamlikeRegisters
 {
   REG_R0 = 1,
