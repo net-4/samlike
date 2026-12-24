@@ -28,6 +28,8 @@ static struct __sam_i4 _stack_pop4 ();
 static struct __sam_i4 _ispl (samuint_t);
 static samuint_t _ijin (struct __sam_i4);
 
+static struct __sam_i4 _next4 ();
+
 SAMLIKE_API flags_t
 sam_flags_new ()
 {
@@ -170,6 +172,15 @@ _emulate_one ()
       }
       break;
 
+    case OPC_JUMP_ABS:
+      {
+        struct __sam_i4 n4 = _next4 ();
+        samuint_t j = _ijin (n4);
+
+        CPU->ip = j;
+      }
+      break;
+
     default:
       break;
     }
@@ -277,6 +288,25 @@ _stack_pop4 ()
   struct __sam_i4 r = { .a = u.a, .b = u.b, .c = v.a, .d = v.b };
 
   assert (REG (REG_RSP) == rsp + 4);
+
+  return r;
+}
+
+static struct __sam_i4
+_next4 ()
+{
+  samuchar_t u, v, w, x;
+
+  u = NEXT;
+  v = NEXT;
+  w = NEXT;
+  x = NEXT;
+
+  struct __sam_i4 r;
+  r.a = u;
+  r.b = v;
+  r.c = w;
+  r.d = x;
 
   return r;
 }
