@@ -35,6 +35,7 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_movi (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_movrr (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_leai (samuchar_t, samuint_t);
+  SAMLIKE_API si_ret sam_opc_jumpabs (samuint_t);
 
   /* TODO */
   SAMLIKE_API si_ret sam_opc_call ();
@@ -43,7 +44,6 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_pushr ();
   SAMLIKE_API si_ret sam_opc_pushi ();
   SAMLIKE_API si_ret sam_opc_pop ();
-  SAMLIKE_API si_ret sam_opc_jumpabs ();
 
 #if defined(__cplusplus)
 }
