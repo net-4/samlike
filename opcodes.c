@@ -46,20 +46,20 @@ sam_opc_leai (samuchar_t u, samuint_t v)
 }
 
 SAMLIKE_API si_ret
-sam_opc_call ()
-{
-  return &IB;
-}
-
-SAMLIKE_API si_ret
 sam_opc_ret ()
 {
+  IB.v[0] = OPC_RET;
+
+  IB.len = 1;
   return &IB;
 }
 
 SAMLIKE_API si_ret
 sam_opc_nop ()
 {
+  IB.v[0] = OPC_NOP;
+
+  IB.len = 1;
   return &IB;
 }
 
@@ -145,6 +145,19 @@ sam_opc_addi2 (samuchar_t u, samuint_t v)
   IB.v[2] = (v >> 24) & 0xFF;
 
   IB.len = 6;
+
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_call (samuint_t u)
+{
+  IB.v[0] = OPC_CALL;
+
+  IB.v[2] = u & 0xFF;
+  IB.v[1] = (u >> 8) & 0xFF;
+
+  IB.len = 3;
 
   return &IB;
 }

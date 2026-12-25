@@ -9,7 +9,7 @@ enum Opcodes
   OPC_MOVI = 1,    /* mov reg, imm32 */
   OPC_MOV_R_R = 2, /* mov reg1, reg2 */
   OPC_LEAI = 3,    /* lea reg, imm/label */
-  OPC_CALL = 4,
+  OPC_CALL = 4,    /* call 2-byte location */
   OPC_RET = 5,
   OPC_NOP = 6,
   OPC_PUSH_R = 7,
@@ -44,10 +44,10 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_addi (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_addi2 (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_subrr (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_call (samuint_t);
+  SAMLIKE_API si_ret sam_opc_ret ();
 
   /* TODO */
-  SAMLIKE_API si_ret sam_opc_call ();
-  SAMLIKE_API si_ret sam_opc_ret ();
   SAMLIKE_API si_ret sam_opc_nop ();
   SAMLIKE_API si_ret sam_opc_pushr ();
   SAMLIKE_API si_ret sam_opc_pushi ();
