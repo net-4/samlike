@@ -140,6 +140,8 @@ _emulate_one ()
 
     case OPC_CALL:
       {
+        dbg (printf ("call\n"));
+
         /* push ip to stack */
         struct __sam_i4 ip_split = _ispl (CPU->ip);
         _stack_push4 (ip_split.a, ip_split.b, ip_split.c, ip_split.d);
@@ -148,6 +150,8 @@ _emulate_one ()
 
     case OPC_RET:
       {
+        dbg (printf ("ret\n"));
+
         /* pop ip from stack */
         struct __sam_i4 ip_old = _stack_pop4 ();
         samuint_t ip_old_jn = _ijin (ip_old);
@@ -157,6 +161,9 @@ _emulate_one ()
       break;
 
     case OPC_NOP:
+      {
+        dbg (printf ("nop\n"));
+      }
       break;
 
     case OPC_POP:
@@ -174,6 +181,7 @@ _emulate_one ()
     case OPC_PUSH_R:
       {
         samuchar_t u = NEXT;
+        dbg (printf ("pushr\t\tu = %d\n", u));
 
         assert (u < REG_COUNT);
         _stack_push1 (REG (u) & 0xFF);
@@ -183,6 +191,8 @@ _emulate_one ()
     case OPC_PUSHI:
       {
         samuchar_t u = NEXT;
+        dbg (printf ("pushi\t\tu = %d\n", u));
+
         _stack_push1 (u);
       }
       break;
@@ -191,6 +201,8 @@ _emulate_one ()
       {
         struct __sam_i2 n2 = _next2 ();
         samuint_t j = ((samuint_t)n2.b) | (((samuint_t)n2.a) << 8);
+
+        dbg (printf ("jumpabs\t\tj = %d\n", j));
 
         CPU->ip = j;
       }
@@ -211,6 +223,64 @@ _emulate_one ()
                      u, v, uu, vv, w));
 
         if (w < uu || w < vv)
+          {
+            /* overflow */
+            FLAGS (RF_CF) = 1;
+          }
+
+        if (w == 0)
+          {
+            /* answer is 0 */
+            FLAGS (RF_ZF) = 1;
+          }
+
+        REG (u) = w;
+      }
+      break;
+
+    case OPC_ADDI:
+      {
+        samuint_t u = NEXT;
+        samuint_t v = NEXT;
+
+        samuint_t uu = REG (u);
+
+        samuint_t w = uu + v;
+
+        dbg (printf ("addrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
+                     u, v, uu, w));
+
+        if (w < uu || w < v)
+          {
+            /* overflow */
+            FLAGS (RF_CF) = 1;
+          }
+
+        if (w == 0)
+          {
+            /* answer is 0 */
+            FLAGS (RF_ZF) = 1;
+          }
+
+        REG (u) = w;
+      }
+      break;
+
+    case OPC_ADDI2:
+      {
+        samuint_t u = NEXT;
+
+        struct __sam_i4 vr = _next4 ();
+        samuint_t v = _ijin (vr);
+
+        samuint_t uu = REG (u);
+
+        samuint_t w = uu + v;
+
+        dbg (printf ("addrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
+                     u, v, uu, w));
+
+        if (w < uu || w < v)
           {
             /* overflow */
             FLAGS (RF_CF) = 1;
