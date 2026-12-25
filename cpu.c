@@ -140,11 +140,18 @@ _emulate_one ()
 
     case OPC_CALL:
       {
-        dbg (printf ("call\n"));
+        struct __sam_i2 v2 = _next2 ();
 
         /* push ip to stack */
+        samuint_t oldip = CPU->ip;
         struct __sam_i4 ip_split = _ispl (CPU->ip);
         _stack_push4 (ip_split.a, ip_split.b, ip_split.c, ip_split.d);
+
+        CPU->ip = ((((samuint_t)v2.a) << 8) | ((samuint_t)v2.b)) - 1;
+
+        dbg (printf (
+            "call\t\tv2.a = %d\n\t\tv2.b = %d\n\t\tIP = %d\n\t\tIP_OLD = %d\n",
+            v2.a, v2.b, CPU->ip, oldip));
       }
       break;
 

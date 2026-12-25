@@ -19,6 +19,7 @@ main (int argc, char **argv)
   p = sam_cpu_append_insts (sam_opc_addrr (5, 6), p);
   p = sam_cpu_append_insts (sam_opc_addi (5, 11), p);
   p = sam_cpu_append_insts (sam_opc_addi2 (5, 600), p);
+  p = sam_cpu_append_insts (sam_opc_call (MEMORY_LOCATION_TEXT), p);
 
   sam_cpu_emulate (&c);
 
