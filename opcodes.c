@@ -161,3 +161,13 @@ sam_opc_call (samuint_t u)
 
   return &IB;
 }
+
+SAMLIKE_API si_ret
+sam_opc_exit ()
+{
+  IB.v[0] = OPC_EXIT;
+
+  IB.len = 1;
+
+  return &IB;
+}
