@@ -28,6 +28,12 @@ typedef struct __sam_cpu_str
 
   samuint_t ip;
 
+  struct
+  {
+    samuchar_t stop;
+
+  } signals;
+
 } cpu_t;
 
 struct __sam_i2

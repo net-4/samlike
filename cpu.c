@@ -49,6 +49,8 @@ sam_cpu_new ()
   cpu_t s;
   s.flag = sam_flags_new ();
 
+  s.signals.stop = 0;
+
   s.ip = MEMORY_LOCATION_TEXT - 1;
 
   s.mem = sammem_new ();
@@ -64,7 +66,8 @@ sam_cpu_emulate (cpu_t *c)
 
   REG (REG_RSP) = MEMORY_LOCATION_STACK_TOP;
 
-  while (MEMORY (CPU->ip + 1))
+  // while (MEMORY (CPU->ip + 1))
+  while (!(CPU->signals.stop))
     _emulate_one ();
 
   printf ("stopped at ip=%d\n", CPU->ip);
@@ -332,6 +335,12 @@ _emulate_one ()
           }
 
         REG (u) = w;
+      }
+      break;
+
+    case OPC_EXIT:
+      {
+        CPU->signals.stop = 1;
       }
       break;
 
