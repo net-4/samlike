@@ -157,11 +157,14 @@ _emulate_one ()
 
     case OPC_RET:
       {
-        dbg (printf ("ret\n"));
-
         /* pop ip from stack */
         struct __sam_i4 ip_old = _stack_pop4 ();
+
+        dbg (printf ("[ret] %d\t%d\t%d\t%d\n", ip_old.a, ip_old.b, ip_old.c,
+                     ip_old.d));
         samuint_t ip_old_jn = _ijin (ip_old);
+
+        dbg (printf ("ret\t\tip_old = %d\n", ip_old_jn));
 
         CPU->ip = ip_old_jn;
       }
@@ -436,7 +439,7 @@ _stack_pop4 ()
   samuint_t rsp = REG (REG_RSP);
 
   struct __sam_i2 u = _stack_pop2 (), v = _stack_pop2 ();
-  struct __sam_i4 r = { .a = u.a, .b = u.b, .c = v.a, .d = v.b };
+  struct __sam_i4 r = { .a = v.b, .b = v.a, .c = u.b, .d = u.a };
 
   assert (REG (REG_RSP) == rsp + 4);
 

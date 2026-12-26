@@ -13,14 +13,35 @@ main (int argc, char **argv)
 
   samuchar_t *p = &c.mem.v[MEMORY_LOCATION_TEXT];
 
-  p = sam_cpu_append_insts (sam_opc_movi (5, 12), p);
-  p = sam_cpu_append_insts (sam_opc_movi (6, 37), p);
-  // p = sam_cpu_append_insts (sam_opc_jumpabs (MEMORY_LOCATION_TEXT - 1), p);
-  p = sam_cpu_append_insts (sam_opc_addrr (5, 6), p);
-  p = sam_cpu_append_insts (sam_opc_addi (5, 11), p);
-  p = sam_cpu_append_insts (sam_opc_addi2 (5, 600), p);
-  p = sam_cpu_append_insts (sam_opc_call (MEMORY_LOCATION_TEXT), p);
+  if (0)
+    {
+      p = sam_cpu_append_insts (sam_opc_movi (5, 12), p);
+      p = sam_cpu_append_insts (sam_opc_movi (6, 37), p);
+      // p = sam_cpu_append_insts (sam_opc_jumpabs (MEMORY_LOCATION_TEXT - 1),
+      // p);
+      p = sam_cpu_append_insts (sam_opc_addrr (5, 6), p);
+      p = sam_cpu_append_insts (sam_opc_addi (5, 11), p);
+      p = sam_cpu_append_insts (sam_opc_addi2 (5, 600), p);
+      p = sam_cpu_append_insts (sam_opc_call (MEMORY_LOCATION_TEXT), p);
+    }
 
+  if (1)
+    {
+      p = sam_cpu_append_insts (
+          sam_opc_jumpabs (MEMORY_LOCATION_TEXT + 2 + 1 + 1 + 4 + 1 + 2 + 1),
+          p);
+      p = sam_cpu_append_insts (sam_opc_movi (5, 20), p);
+      p = sam_cpu_append_insts (sam_opc_addi (5, 5), p);
+      p = sam_cpu_append_insts (sam_opc_ret (), p);
+
+      p = sam_cpu_append_insts (sam_opc_call (MEMORY_LOCATION_TEXT + 1 + 2),
+                                p);
+    }
+
+  for (int i = MEMORY_LOCATION_TEXT; i < 25 + MEMORY_LOCATION_TEXT; i++)
+    printf ("%d   ", c.mem.v[i]);
+
+  printf ("\n");
   sam_cpu_emulate (&c);
 
   for (int i = 0; i < REG_COUNT; i++)
