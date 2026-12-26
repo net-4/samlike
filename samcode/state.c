@@ -1,4 +1,7 @@
 #include "state.h"
+#include <assert.h>
+#include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -13,7 +16,15 @@ static char *_sc_skip_wsp (char *);
 
 static int _next_label (char *); // check if found label
 
-static void _sc_addname (char *, samuint_t);
+static void _sc_addname (char *, char *, samuint_t);
+
+static void _skil_data (char *, char *);
+static void _skil_text (char *, char *);
+
+static int _str_startswith (char *, char *);
+static char *_str_getnextc_withf (char *, char, char *);
+
+static samuint_t _str_makenum (char *, char *, samuchar_t *);
 
 /**
  * buffer variables for check operations
@@ -30,6 +41,9 @@ static char *_buf3 = NULL;
 #define BUFFER3 (_buf3)
 
 #define DATUM (STATE->data_start)
+
+#define STROP_ERR_NUM_OVERFLOW 1
+#define STROP_ERR_NUM_INVALID_DIGIT 2
 
 SAMLIKE_API sc_state_t
 sc_new (char *u, const char *v, cpu_t *w)
@@ -95,10 +109,29 @@ _sc_init_line (char *l_end)
        * even when our current section
        * is text section
        */
-      _sc_addname (label_name,
+      _sc_addname (c, label_name,
                    (samuint_t)((STATE->cs == _sccs_TEXT ? (STATE->text_cur)
                                                         : (STATE->data_cur))
                                - DATUM));
+
+      c = BUFFER1 + 1; /* eat ':' */
+    }
+
+  if (c == l_end)
+    return;
+
+  switch (STATE->cs)
+    {
+    case _sccs_DATA:
+      _skil_data (c, l_end);
+      break;
+
+    case _sccs_TEXT:
+      _skil_text (c, l_end);
+      break;
+
+    default:
+      break;
     }
 }
 
@@ -162,11 +195,18 @@ _next_label (char *c)
 }
 
 static void
-_sc_addname (char *n, samuint_t v)
+_sc_addname (char *n_st, char *n_end, samuint_t v)
 {
-  int saw_name = -1;
+  samint_t saw_name = -1;
 
-  for (int i = 0; i < STATE->names.v_len; i++)
+  samuint_t len = n_end - n_st;
+  assert (len < 32);
+
+  char n[32];
+  memcpy (n, n_st, len);
+  n[len] = '\0';
+
+  for (samint_t i = 0; i < STATE->names.v_len; i++)
     {
       if (!strcmp (n, STATE->names.v[i].name))
         {
@@ -174,6 +214,8 @@ _sc_addname (char *n, samuint_t v)
           break;
         }
     }
+
+  dbg (printf ("n = %s\n", n));
 
   if (saw_name == -1)
     {
@@ -203,4 +245,141 @@ _sc_addname (char *n, samuint_t v)
     {
       STATE->names.v[saw_name].v = v;
     }
+}
+
+static int
+_str_startswith (char *big, char *small)
+{
+  for (; *small && *big == *small; big++, small++)
+    ;
+
+  return !*small;
+}
+
+static char *
+_str_getnextc_withf (char *big, char small, char *end)
+{
+  samint_t in_str = 0;
+  char schr = 0;
+
+  while ((end != NULL ? (big < end) : (*big != '\0')))
+    {
+      char c = *big;
+
+      if (c == small)
+        break;
+
+      if (c == '\"' || c == '\'')
+        {
+          if (!in_str)
+            {
+              in_str = 1;
+              schr = c;
+            }
+          else
+            {
+              if (*(big - 1) == '\\')
+                {
+                  big++;
+                  continue;
+                }
+              else
+                {
+                  if (c == schr)
+                    {
+                      in_str = 0;
+                    }
+                }
+            }
+        }
+
+      big++;
+    }
+
+  return big;
+}
+
+static void
+_skil_data (char *l, char *e)
+{
+  if (l == e)
+    return;
+
+  l = _sc_skip_wsp (l);
+
+  if (_str_startswith (l, "db"))
+    {
+      l += 2;
+      l = _sc_skip_wsp (l);
+
+      char *p1 = l;
+      char *p2 = _str_getnextc_withf (l, ',', e);
+
+      while (p2 != e)
+        {
+          p1 = _sc_skip_wsp (p1);
+
+          if (*p1 >= '0' && *p1 <= '9')
+            {
+              samuchar_t er;
+              samuint_t rv = _str_makenum (p1, p2, &er);
+
+              dbg (printf ("got num: %d (err = %d)\n", rv, er));
+            }
+          else if (*p1 == '\'' || *p1 == '\"')
+            {
+            }
+
+          p2 = _str_getnextc_withf (++p2, ',', e);
+        }
+    }
+
+  /* this is intentional */
+  if (l == e)
+    return;
+}
+
+static void
+_skil_text (char *l, char *e)
+{
+  if (l == e)
+    return;
+
+  l = _sc_skip_wsp (l);
+
+  /* this is intentional */
+  if (l == e)
+    return;
+}
+
+static samuint_t
+_str_makenum (char *s, char *e, samuchar_t *err)
+{
+  samuint_t r = 0;
+
+  while (s < e)
+    {
+      samuint_t dig = (samuchar_t)(*s - '0');
+
+      if (dig > 9)
+        {
+          if (err != NULL)
+            *err = STROP_ERR_NUM_INVALID_DIGIT;
+
+          break;
+        }
+
+      if (r > (((samuint_t)-1) - dig) / 10)
+        {
+          if (err != NULL)
+            *err = STROP_ERR_NUM_OVERFLOW;
+
+          break;
+        }
+
+      r = r * 10 + dig;
+      s++;
+    }
+
+  return r;
 }
