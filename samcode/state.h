@@ -39,7 +39,10 @@ typedef struct _sc_state_str
   sc_name_t names;
 
   samuchar_t *data_start;
+  samuchar_t *data_cur;
+
   samuchar_t *text_start;
+  samuchar_t *text_cur;
 
   struct
   {
