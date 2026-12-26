@@ -34,4 +34,8 @@
 #define dbg(X)
 #endif
 
+#define sam_exit(X) exit ((X))
+
+#define LIKE(X)
+
 #endif

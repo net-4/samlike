@@ -8,4 +8,7 @@
 #include "sammem.h"
 #include "samtypes.h"
 
+/* samcode */
+#include "samcode/samcode.h"
+
 #endif

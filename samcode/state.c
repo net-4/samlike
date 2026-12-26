@@ -9,6 +9,9 @@ sc_state_t *_g = NULL;
 
 #define STATE (_g)
 
+#define DATA (STATE->data_cur)
+#define TEXT (STATE->text_cur)
+
 static void _sc_init_line (char *);
 
 static char *_sc_init_getline_end ();
@@ -25,6 +28,8 @@ static int _str_startswith (char *, char *);
 static char *_str_getnextc_withf (char *, char, char *);
 
 static samuint_t _str_makenum (char *, char *, samuchar_t *);
+
+static void _op_data_strtobytes (char *);
 
 /**
  * buffer variables for check operations
@@ -88,6 +93,12 @@ sc_names_new ()
 SAMLIKE_API void
 sc_init (sc_state_t *s)
 {
+  if (STATE == NULL)
+    {
+      printf ("null state: call sc_preprocess (sc_state *) first\n");
+      exit (-1);
+    }
+
   while (!(s->signals.stop))
     _sc_init_line (_sc_init_getline_end ());
 }
@@ -97,6 +108,18 @@ _sc_init_line (char *l_end)
 {
   char *c = STATE->code;
   c = _sc_skip_wsp (c);
+
+  dbg (printf ("l_end:(%s)\nc:(%s)\n", l_end, c));
+
+  if (_str_startswith (c, ".data:"))
+    {
+      STATE->cs = _sccs_DATA;
+
+      c += 6; // eat .data:
+      c = _sc_skip_wsp (c);
+
+      goto end;
+    }
 
   if (_next_label (c))
     {
@@ -133,12 +156,18 @@ _sc_init_line (char *l_end)
     default:
       break;
     }
+
+end:;
+  STATE->code = c;
 }
 
 static char *
 _sc_init_getline_end ()
 {
   char *x = STATE->code;
+
+  if (x == NULL)
+    return x;
 
   while (*x != '\0')
     {
@@ -262,12 +291,22 @@ _str_getnextc_withf (char *big, char small, char *end)
   samint_t in_str = 0;
   char schr = 0;
 
-  while ((end != NULL ? (big < end) : (*big != '\0')))
+  while (*big != '\0' && (end == NULL || big < end))
     {
       char c = *big;
 
-      if (c == small)
+      if (c == small && !in_str)
         break;
+
+      if (in_str && c == '\\')
+        {
+          big++;
+
+          if (*big != '\0' && (end == NULL || (big < end)))
+            big++;
+
+          continue;
+        }
 
       if (c == '\"' || c == '\'')
         {
@@ -276,20 +315,9 @@ _str_getnextc_withf (char *big, char small, char *end)
               in_str = 1;
               schr = c;
             }
-          else
+          else if (c == schr)
             {
-              if (*(big - 1) == '\\')
-                {
-                  big++;
-                  continue;
-                }
-              else
-                {
-                  if (c == schr)
-                    {
-                      in_str = 0;
-                    }
-                }
+              in_str = 0;
             }
         }
 
@@ -315,23 +343,40 @@ _skil_data (char *l, char *e)
       char *p1 = l;
       char *p2 = _str_getnextc_withf (l, ',', e);
 
-      while (p2 != e)
+      while (p1 < e && p2 <= e)
         {
+          dbg (printf ("p1:(%s)\np2:(%s)\n", p1, p2));
           p1 = _sc_skip_wsp (p1);
+
+          dbg (printf ("p1(%s)\n", p1));
 
           if (*p1 >= '0' && *p1 <= '9')
             {
-              samuchar_t er;
+              samuchar_t er = 0;
               samuint_t rv = _str_makenum (p1, p2, &er);
 
               dbg (printf ("got num: %d (err = %d)\n", rv, er));
+
+              if (er > 0)
+                {
+                  printf ("error parsing number: %d\n", er);
+                  sam_exit (EXIT_FAILURE);
+                }
+
+              *DATA++ = rv;
             }
           else if (*p1 == '\'' || *p1 == '\"')
             {
+              _op_data_strtobytes (p1);
             }
 
-          p2 = _str_getnextc_withf (++p2, ',', e);
+          p1 = ++p2;
+
+          if (p2 < e)
+            p2 = _str_getnextc_withf (p2, ',', e);
         }
+
+      here;
     }
 
   /* this is intentional */
@@ -359,10 +404,11 @@ _str_makenum (char *s, char *e, samuchar_t *err)
 
   while (s < e)
     {
-      samuint_t dig = (samuchar_t)(*s - '0');
+      samuint_t dig = ((samuint_t)*s - '0');
 
       if (dig > 9)
         {
+          dbg (printf ("dig: %d\n", dig));
           if (err != NULL)
             *err = STROP_ERR_NUM_INVALID_DIGIT;
 
@@ -383,3 +429,23 @@ _str_makenum (char *s, char *e, samuchar_t *err)
 
   return r;
 }
+
+static void
+_op_data_strtobytes (char *s LIKE ("\"stuff\""))
+{
+  char schr = *s++;
+
+  while (*s != '\0')
+    {
+      char c = *s++;
+
+      if (c == schr)
+        break;
+
+      *DATA++ = c;
+    }
+}
+
+#undef DATA
+#undef TEXT
+#undef STATE

@@ -1,13 +1,14 @@
 #include "cpu.h"
 #include "opcodes.h"
+#include "samcode/state.h"
 #include "samlike.h"
 #include "sammem.h"
 #include "samtypes.h"
 #include <stdio.h>
 #include <string.h>
 
-int
-main (int argc, char **argv)
+void
+test1 ()
 {
   cpu_t c = sam_cpu_new ();
 
@@ -50,5 +51,24 @@ main (int argc, char **argv)
 
   for (int i = 0; i < REG_COUNT; i++)
     printf ("%d = %d\n", i + 1, c.reg.v[i]);
+}
+
+void
+test2 ()
+{
+  char *code = ".data:\n\tvar: db 20, 30\n";
+
+  cpu_t c = sam_cpu_new ();
+
+  sc_state_t s = sc_new (code, (const char *)code, &c);
+
+  sc_preprocess (&s);
+  sc_init (&s);
+}
+
+int
+main (int argc, char **argv)
+{
+  test2 ();
   return 0;
 }
