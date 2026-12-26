@@ -5,8 +5,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 enable_testing()
 
-add_subdirectory(tests)
-
 add_library(samlike STATIC
   header.h
   samtypes.h
@@ -14,3 +12,6 @@ add_library(samlike STATIC
   cpu.h cpu.c
   opcodes.h opcodes.c
   samlike.h samlike.c)
+
+add_subdirectory(samcode)
+add_subdirectory(tests)
