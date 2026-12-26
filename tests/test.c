@@ -56,14 +56,24 @@ test1 ()
 void
 test2 ()
 {
-  char *code = ".data:\n\tvar: db 20, 30\n";
+  char *code = ".data:\n\tvar: db 20, 30\nvar2: db \"Hello, World!\", 0";
 
   cpu_t c = sam_cpu_new ();
 
   sc_state_t s = sc_new (code, (const char *)code, &c);
 
   sc_preprocess (&s);
-  sc_init (&s);
+  sc_init ();
+
+  for (int i = 0; i < 30; i++)
+    printf ("%d  ", c.mem.v[i]);
+
+  printf ("\n");
+
+  for (int i = 0; i < s.names.v_len; i++)
+    {
+      printf ("(%s) = [%d]\n", s.names.v[i].name, s.names.v[i].v);
+    }
 }
 
 int

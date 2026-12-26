@@ -91,7 +91,7 @@ sc_names_new ()
 }
 
 SAMLIKE_API void
-sc_init (sc_state_t *s)
+sc_init ()
 {
   if (STATE == NULL)
     {
@@ -99,7 +99,7 @@ sc_init (sc_state_t *s)
       exit (-1);
     }
 
-  while (!(s->signals.stop))
+  while (!(STATE->signals.stop))
     _sc_init_line (_sc_init_getline_end ());
 }
 
@@ -107,6 +107,15 @@ static void
 _sc_init_line (char *l_end)
 {
   char *c = STATE->code;
+
+  if (*c == '\0')
+    {
+      STATE->signals.stop = 1;
+      return;
+    }
+
+  dbg (printf ("state.code:(%s)\n", c));
+
   c = _sc_skip_wsp (c);
 
   dbg (printf ("l_end:(%s)\nc:(%s)\n", l_end, c));
@@ -118,6 +127,7 @@ _sc_init_line (char *l_end)
       c += 6; // eat .data:
       c = _sc_skip_wsp (c);
 
+      STATE->code = c;
       goto end;
     }
 
@@ -158,7 +168,6 @@ _sc_init_line (char *l_end)
     }
 
 end:;
-  STATE->code = c;
 }
 
 static char *
@@ -210,7 +219,7 @@ _next_label (char *c)
         {
           if (cc == ':')
             {
-              BUFFER1 = c;
+              BUFFER1 = --c;
               return 1;
             }
           else
@@ -376,7 +385,8 @@ _skil_data (char *l, char *e)
             p2 = _str_getnextc_withf (p2, ',', e);
         }
 
-      here;
+      STATE->code = _sc_skip_wsp (e);
+      dbg (printf ("state.code:(%s)\n", STATE->code));
     }
 
   /* this is intentional */

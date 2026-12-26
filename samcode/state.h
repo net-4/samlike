@@ -61,7 +61,7 @@ extern "C"
   SAMLIKE_API sc_name_t sc_names_new ();
 
   SAMLIKE_API void sc_preprocess (sc_state_t *);
-  SAMLIKE_API void sc_init (sc_state_t *);
+  SAMLIKE_API void sc_init ();
 
 #if defined(__cplusplus)
 }
