@@ -20,6 +20,7 @@ static char *_sc_skip_wsp (char *);
 static int _next_label (char *); // check if found label
 
 static void _sc_addname (char *, char *, samuint_t);
+static samuint_t _sc_getname (char *, samuchar_t *);
 
 static void _skil_data (char *, char *);
 static void _skil_text (char *, char *);
@@ -51,6 +52,8 @@ static char *_buf3 = NULL;
 
 #define STROP_ERR_NUM_OVERFLOW 1
 #define STROP_ERR_NUM_INVALID_DIGIT 2
+
+#define SCERR_NAME_NOT_FOUND 11
 
 SAMLIKE_API sc_state_t
 sc_new (char *u, const char *v, cpu_t *w)
@@ -458,11 +461,71 @@ _skil_text (char *l, char *e)
               TEXT = sam_cpu_append_insts (sam_opc_movi ((samuchar_t)rg, rv),
                                            TEXT);
             }
-        }
+          else if (*p1 == '[')
+            {
+              /* label or hardcoded address */
+              ++p1;
+              p1 = _sc_skip_wsp (p1);
 
-      STATE->code = _sc_skip_wsp (e);
-      dbg (printf ("state.code:(%s)\n", STATE->code));
+              char *pp = p1;
+
+              while (*pp != '\0' && *pp != ']')
+                pp++;
+
+              if (*p1 >= '0' && *p1 <= '9')
+                {
+
+                  assert (*pp == ']');
+
+                  samuchar_t er = 0;
+                  samuint_t rv = _str_makenum (p1, pp, &er);
+
+                  dbg (printf ("got [address]: %d (err = %d)\n", rv, er));
+
+                  TEXT = sam_cpu_append_insts (
+                      sam_opc_movrma ((samuchar_t)rg, rv), TEXT);
+                }
+              else
+                {
+                  /* label */
+                  char *pn = malloc ((pp - p1 + 1) * sizeof (*pn));
+                  assert (pn != NULL);
+
+                  strncpy (pn, p1, pp - p1);
+                  pn[pp - p1] = '\0';
+
+                  dbg (printf ("pn:(%s)\n", pn));
+
+                  samuchar_t er = 0;
+                  samuint_t loc = _sc_getname (pn, &er);
+
+                  if (er > 0)
+                    {
+                      free (pn);
+
+                      if (er == SCERR_NAME_NOT_FOUND)
+                        {
+                          printf ("label '%s' not found\n", pn);
+                        }
+
+                      exit (er);
+                    }
+
+                  TEXT = sam_cpu_append_insts (
+                      sam_opc_movrma ((samuchar_t)rg, loc), TEXT);
+
+                  free (pn);
+                }
+            }
+        }
     }
+  else if (_str_startswith (l, "exit"))
+    {
+      TEXT = sam_cpu_append_insts (sam_opc_exit (), TEXT);
+    }
+
+  STATE->code = _sc_skip_wsp (e);
+  dbg (printf ("state.code:(%s)\n", STATE->code));
 
   /* this is intentional */
   if (l == e)
@@ -541,6 +604,21 @@ _resolve_register (char *s)
     }
 
   return REG_COUNT;
+}
+
+static samuint_t
+_sc_getname (char *s, samuchar_t *er)
+{
+  for (int i = 0; i < STATE->names.v_len; i++)
+    {
+      if (!strcmp (STATE->names.v[i].name, s))
+        return STATE->names.v[i].v;
+    }
+
+  if (er != NULL)
+    *er = SCERR_NAME_NOT_FOUND;
+
+  return 0;
 }
 
 #undef DATA

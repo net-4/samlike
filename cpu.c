@@ -30,6 +30,7 @@ static struct __sam_i4 _stack_pop4 ();
 
 static struct __sam_i4 _ispl (samuint_t);
 static samuint_t _ijin (struct __sam_i4);
+static samuint_t _ijin2 (struct __sam_i2);
 
 static struct __sam_i4 _next4 ();
 static struct __sam_i2 _next2 ();
@@ -125,6 +126,18 @@ _emulate_one ()
       }
       break;
 
+    case OPC_MOV_R_MA:
+      {
+        samuchar_t u = NEXT;
+        struct __sam_i2 vi = _next2 ();
+        samuint_t v = _ijin2 (vi);
+
+        dbg (printf ("movrma\tu = %d\tv = %d\n", u, v));
+
+        REG (u) = MEMORY (v);
+      }
+      break;
+
     case OPC_LEAI:
       {
         samuchar_t u = NEXT;
@@ -150,7 +163,7 @@ _emulate_one ()
         struct __sam_i4 ip_split = _ispl (CPU->ip);
         _stack_push4 (ip_split.a, ip_split.b, ip_split.c, ip_split.d);
 
-        CPU->ip = ((((samuint_t)v2.a) << 8) | ((samuint_t)v2.b)) - 1;
+        CPU->ip = _ijin2 (v2);
 
         dbg (printf (
             "call\t\tv2.a = %d\n\t\tv2.b = %d\n\t\tIP = %d\n\t\tIP_OLD = %d\n",
@@ -213,7 +226,7 @@ _emulate_one ()
     case OPC_JUMP_ABS:
       {
         struct __sam_i2 n2 = _next2 ();
-        samuint_t j = ((samuint_t)n2.b) | (((samuint_t)n2.a) << 8);
+        samuint_t j = _ijin2 (n2);
 
         dbg (printf ("jumpabs\t\tj = %d\n", j));
 
@@ -415,6 +428,22 @@ _ijin (struct __sam_i4 i)
   v |= ((samuint_t)i.b) << 8;
   v |= ((samuint_t)i.c) << 16;
   v |= ((samuint_t)i.d) << 24;
+#endif
+
+  return v;
+}
+
+static samuint_t
+_ijin2 (struct __sam_i2 i)
+{
+  samuint_t v;
+
+#if MEMORY_ENDIANNESS == MEMORY_ENDIANNESS_BIG
+  v = i.b;
+  v |= ((samuint_t)i.a) << 8;
+#elif MEMORY_ENDIANNESS == MEMORY_ENDIANNESS_LITTLE
+  v = i.a;
+  v |= ((samuint_t)i.b) << 8;
 #endif
 
   return v;

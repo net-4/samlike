@@ -1,0 +1,11 @@
+.data:
+  var: db 10, 20
+  var2: db "Hello, World!", 0
+
+.text:
+  mov r0, 5
+  mov r1, r0
+  mov r2, [var]
+
+  exit
+  

@@ -8,6 +8,53 @@
 #include <stdlib.h>
 #include <string.h>
 
+int ARGC;
+char **ARGV;
+
+char *
+_read_file (char *n)
+{
+  FILE *f = fopen (n, "rb");
+
+  if (fseek (f, 0, SEEK_END))
+    {
+      printf ("seek_end err\n");
+      fclose (f);
+      return NULL;
+    }
+
+  long t = ftell (f);
+
+  if (fseek (f, 0, SEEK_SET) != 0)
+    {
+      printf ("seek_set err\n");
+      fclose (f);
+      return NULL;
+    }
+
+  char *buf = malloc ((size_t)t + 1);
+  if (buf == NULL)
+    {
+      printf ("buffer alloc err\n");
+      fclose (f);
+      return NULL;
+    }
+
+  size_t br = fread (buf, 1, (size_t)t, f);
+
+  if (br != (size_t)t)
+    {
+      printf ("file_read err\n");
+      fclose (f);
+      return NULL;
+    }
+
+  buf[br] = '\0';
+  fclose (f);
+
+  return buf;
+}
+
 void
 test1 ()
 {
@@ -57,9 +104,12 @@ test1 ()
 void
 test2 ()
 {
-  char *code = ".data:\n\tvar: db 20, 30\nvar2: db \"Hello, World!\", "
-               "0\n.text:\n\tmov r2, 12\n\tmov r0, r2";
+  /* char *code
+      = ".data:\n\tvar: db 20, 30\nvar2: db \"Hello, World!\", "
+        "0\n.text:\n\tmov r2, 12\n\tmov r0, r2\n\tmov r5, [var]\n\texit";
+ */
 
+  char *code = _read_file (ARGV[1]);
   cpu_t c = sam_cpu_new ();
 
   sc_state_t s = sc_new (code, (const char *)code, &c);
@@ -80,12 +130,19 @@ test2 ()
   for (int i = 0; i < 30; i++)
     printf ("%d ", c.mem.v[MEMORY_LOCATION_TEXT + i]);
 
-  printf ("\n");
+  printf ("\n======= EMULATING CPU =======\n");
+  sam_cpu_emulate (&c);
+
+  for (int i = 0; i < REG_COUNT; i++)
+    printf ("%d = %d\n", i + 1, c.reg.v[i]);
 }
 
 int
 main (int argc, char **argv)
 {
+  ARGC = argc;
+  ARGV = argv;
+
   test2 ();
 
   return 0;
