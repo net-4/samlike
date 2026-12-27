@@ -5,6 +5,7 @@
 #include "sammem.h"
 #include "samtypes.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 void
@@ -56,7 +57,8 @@ test1 ()
 void
 test2 ()
 {
-  char *code = ".data:\n\tvar: db 20, 30\nvar2: db \"Hello, World!\", 0";
+  char *code = ".data:\n\tvar: db 20, 30\nvar2: db \"Hello, World!\", "
+               "0\n.text:\n\tmov r2, 12\n\tmov r0, r2";
 
   cpu_t c = sam_cpu_new ();
 
@@ -74,11 +76,17 @@ test2 ()
     {
       printf ("(%s) = [%d]\n", s.names.v[i].name, s.names.v[i].v);
     }
+
+  for (int i = 0; i < 30; i++)
+    printf ("%d ", c.mem.v[MEMORY_LOCATION_TEXT + i]);
+
+  printf ("\n");
 }
 
 int
 main (int argc, char **argv)
 {
   test2 ();
+
   return 0;
 }

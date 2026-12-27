@@ -31,6 +31,8 @@ static samuint_t _str_makenum (char *, char *, samuchar_t *);
 
 static void _op_data_strtobytes (char *);
 
+static enum SamlikeRegisters _resolve_register (char *);
+
 /**
  * buffer variables for check operations
  * buf1: used by _next_label
@@ -125,6 +127,17 @@ _sc_init_line (char *l_end)
       STATE->cs = _sccs_DATA;
 
       c += 6; // eat .data:
+      c = _sc_skip_wsp (c);
+
+      STATE->code = c;
+      goto end;
+    }
+
+  if (_str_startswith (c, ".text"))
+    {
+      STATE->cs = _sccs_TEXT;
+
+      c += 6;
       c = _sc_skip_wsp (c);
 
       STATE->code = c;
@@ -402,6 +415,55 @@ _skil_text (char *l, char *e)
 
   l = _sc_skip_wsp (l);
 
+  if (_str_startswith (l, "mov"))
+    {
+      l += 3;
+      l = _sc_skip_wsp (l);
+
+      char *p1 = l;
+      char *p2 = _str_getnextc_withf (l, ',', e);
+
+      p1 = _sc_skip_wsp (p1);
+
+      if (*p1 == 'r' || *p1 == 'R')
+        {
+          enum SamlikeRegisters rg = _resolve_register (p1);
+          assert (rg != REG_COUNT);
+
+          p1 = p2;
+          ++p1;
+          p1 = _sc_skip_wsp (p1);
+
+          if (*p1 == 'r' || *p1 == 'R')
+            {
+              enum SamlikeRegisters rg2 = _resolve_register (p1);
+              assert (rg2 != REG_COUNT);
+
+              TEXT = sam_cpu_append_insts (
+                  sam_opc_movrr ((samuchar_t)rg, (samuchar_t)rg2), TEXT);
+            }
+          else if (*p1 >= '0' && *p1 <= '9')
+            {
+              samuchar_t er = 0;
+              samuint_t rv = _str_makenum (p1, e, &er);
+
+              dbg (printf ("got num: %d (err = %d)\n", rv, er));
+
+              if (er > 0)
+                {
+                  printf ("error parsing number: %d\n", er);
+                  sam_exit (EXIT_FAILURE);
+                }
+
+              TEXT = sam_cpu_append_insts (sam_opc_movi ((samuchar_t)rg, rv),
+                                           TEXT);
+            }
+        }
+
+      STATE->code = _sc_skip_wsp (e);
+      dbg (printf ("state.code:(%s)\n", STATE->code));
+    }
+
   /* this is intentional */
   if (l == e)
     return;
@@ -454,6 +516,31 @@ _op_data_strtobytes (char *s LIKE ("\"stuff\""))
 
       *DATA++ = c;
     }
+}
+
+static enum SamlikeRegisters
+_resolve_register (char *s)
+{
+  char c = *s;
+  if (c == 'r' || c == 'R')
+    {
+      c = *(s + 1);
+
+      if (c >= '0' && c <= '9')
+        return (c - '0') + REG_R0;
+      else if (c == 's' && *(s + 2) == 'p')
+        return REG_RSP;
+      else if (c == 'b' && *(s + 2) == 'p')
+        return REG_RBP;
+      else if (c == 'd' && *(s + 2) == 'i')
+        return REG_RDI;
+      else if (c == 's' && *(s + 2) == 'i')
+        return REG_RSI;
+      else if (c == 'c' && *(s + 2) == 'x')
+        return REG_RCX;
+    }
+
+  return REG_COUNT;
 }
 
 #undef DATA

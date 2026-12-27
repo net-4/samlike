@@ -10,15 +10,15 @@ enum Opcodes
   OPC_MOV_R_R = 2, /* mov reg1, reg2 */
   OPC_LEAI = 3,    /* lea reg, imm/label */
   OPC_CALL = 4,    /* call 2-byte location */
-  OPC_RET = 5,
-  OPC_NOP = 6,
+  OPC_RET = 5,     /* ret */
+  OPC_NOP = 6,     /* nop */
   OPC_PUSH_R = 7,
   OPC_PUSHI = 8,
   OPC_POP = 9,
   OPC_JUMP_ABS = 10, /* 2-byte jump address */
-  OPC_ADD_R_R = 11,
-  OPC_ADDI = 12,  /* add reg, imm8 */
-  OPC_ADDI2 = 13, /* add reg, imm32 */
+  OPC_ADD_R_R = 11,  /* add reg1, reg2 */
+  OPC_ADDI = 12,     /* add reg, imm8 */
+  OPC_ADDI2 = 13,    /* add reg, imm32 */
   OPC_SUB_R_R = 14,
   OPC_EXIT = 15,
   OPC_COUNT
