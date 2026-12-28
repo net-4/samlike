@@ -574,30 +574,42 @@ _skil_text (char *l, char *e)
 
                   dbg (printf ("pn:(%s)\n", pn));
 
-                  samuchar_t er = 0;
-                  samuint_t loc = _sc_getname (pn, &er);
-
-                  if (er > 0)
+                  if (*pn == '%')
                     {
-                      free (pn);
+                      enum SamlikeRegisters rg2 = _resolve_register (pn + 1);
 
-                      if (er == SCERR_NAME_NOT_FOUND)
-                        {
-                          printf ("label '%s' not found\n", pn);
-                        }
-
-                      exit (er);
-                    }
-
-                  if (saw_plus)
-                    {
                       TEXT = sam_cpu_append_insts (
-                          sam_opc_movrma_am ((samuchar_t)rg, loc, p, q), TEXT);
+                          sam_opc_movrrma ((samuchar_t)rg, (samuchar_t)rg2),
+                          TEXT);
                     }
                   else
                     {
-                      TEXT = sam_cpu_append_insts (
-                          sam_opc_movrma ((samuchar_t)rg, loc), TEXT);
+                      samuchar_t er = 0;
+                      samuint_t loc = _sc_getname (pn, &er);
+
+                      if (er > 0)
+                        {
+                          free (pn);
+
+                          if (er == SCERR_NAME_NOT_FOUND)
+                            {
+                              printf ("label '%s' not found\n", pn);
+                            }
+
+                          exit (er);
+                        }
+
+                      if (saw_plus)
+                        {
+                          TEXT = sam_cpu_append_insts (
+                              sam_opc_movrma_am ((samuchar_t)rg, loc, p, q),
+                              TEXT);
+                        }
+                      else
+                        {
+                          TEXT = sam_cpu_append_insts (
+                              sam_opc_movrma ((samuchar_t)rg, loc), TEXT);
+                        }
                     }
 
                   free (pn);

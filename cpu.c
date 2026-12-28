@@ -158,6 +158,17 @@ _emulate_one ()
       }
       break;
 
+    case OPC_MOV_R_RMA:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
+
+        dbg (printf ("movrrma\tu = %d\tv = %d\n", u, v));
+
+        REG (u) = MEMORY (REG (v));
+      }
+      break;
+
     case OPC_LEAI:
       {
         samuchar_t u = NEXT;

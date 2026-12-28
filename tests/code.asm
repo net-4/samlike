@@ -7,6 +7,7 @@
   mov r1, r0
   mov r2, [var]
   mov r3, [var + 2]
+  mov r4, [%r0]
 
   exit
   
