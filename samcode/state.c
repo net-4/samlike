@@ -632,6 +632,147 @@ _skil_text (char *l, char *e)
     {
       TEXT = sam_cpu_append_insts (sam_opc_exit (), TEXT);
     }
+  else if (_str_startswith (l, "lea"))
+    {
+      l += 3;
+      l = _sc_skip_wsp (l);
+
+      char *p1 = l;
+      char *p2 = _str_getnextc_withf (l, ',', e);
+
+      p1 = _sc_skip_wsp (p1);
+
+      if (*p1 == 'r' || *p1 == 'R')
+        {
+          enum SamlikeRegisters rg = _resolve_register (p1);
+          assert (rg != REG_COUNT);
+
+          p1 = p2;
+          ++p1;
+          p1 = _sc_skip_wsp (p1);
+
+          if (*p1 == '[')
+            {
+              /* register only */
+              ++p1;
+              p1 = _sc_skip_wsp (p1);
+
+              char *pp = p1;
+              samuchar_t saw_plus = 0;
+              samuchar_t ptok = 0;
+
+              while (*pp != '\0' && *pp != ']')
+                {
+                  if (*pp == '+' || *pp == '-')
+                    {
+                      saw_plus = 1;
+                      ptok = *pp;
+                      break;
+                    }
+
+                  pp++;
+                }
+
+              samuint_t p = 0;
+              samuint_t q = 1;
+
+              char *ppp = pp;
+              if (saw_plus)
+                {
+                  ++pp;
+                  pp = _sc_skip_wsp (pp);
+
+                  char *qp = pp;
+                  while (*qp != '\0' && *qp != '*' && *qp != ']'
+                         && isdigit (*qp))
+                    qp++;
+
+                  dbg (printf ("%s\n%s\n", pp, qp));
+
+                  samuchar_t er = 0;
+                  p = _str_makenum (pp, qp, &er);
+
+                  if (er > 0)
+                    {
+                      here;
+                      printf ("err: %d\n", er);
+                      sam_exit (er);
+                    }
+
+                  qp = _sc_skip_wsp (qp);
+
+                  if (*qp == '*')
+                    {
+                      pp = ++qp;
+                      pp = qp = _sc_skip_wsp (pp);
+
+                      while (*pp != '\0' && *pp != ']' && isdigit (*pp))
+                        pp++;
+
+                      q = _str_makenum (qp, pp, &er);
+
+                      if (er > 0)
+                        {
+                          here;
+                          printf ("err: %d\n", er);
+                          sam_exit (er);
+                        }
+                    }
+
+                  /* check that p and q are in bounds */
+                  if ((p >> 8) > 0 || (q >> 8) > 0)
+                    {
+                      printf ("offsets p&q out of bounds\n");
+                      sam_exit (1);
+                    }
+                }
+
+              char *pn = malloc ((ppp - p1 + 1) * sizeof (*pn));
+              assert (pn != NULL);
+
+              strncpy (pn, p1, ppp - p1);
+              pn[ppp - p1] = '\0';
+
+              size_t pl = ppp - p1 - 1;
+
+              while (pl > 0 && isspace (pn[pl]))
+                pn[pl--] = '\0';
+
+              dbg (printf ("pn:(%s)\n", pn));
+
+              if (*pn == '%')
+                {
+                  enum SamlikeRegisters rg2 = _resolve_register (pn + 1);
+
+                  if (saw_plus)
+                    {
+                      if (ptok == '+')
+                        {
+                          TEXT = sam_cpu_append_insts (
+                              sam_opc_learpmaam ((samuchar_t)rg,
+                                                 (samuchar_t)rg2, p, q),
+                              TEXT);
+                        }
+                      else if (ptok == '-')
+                        {
+                          TEXT = sam_cpu_append_insts (
+                              sam_opc_learmmaam ((samuchar_t)rg,
+                                                 (samuchar_t)rg2, p, q),
+                              TEXT);
+                        }
+                    }
+                  else
+                    {
+                      TEXT = sam_cpu_append_insts (
+                          sam_opc_lear ((samuchar_t)rg, (samuchar_t)rg2),
+                          TEXT);
+                    }
+                }
+
+              free (pn);
+            }
+        }
+    }
 
   STATE->code = _sc_skip_wsp (e);
   dbg (printf ("state.code:(%s)\n", STATE->code));
