@@ -1,6 +1,8 @@
 #include "state.h"
 #include <assert.h>
+#include <ctype.h>
 #include <limits.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -468,31 +470,100 @@ _skil_text (char *l, char *e)
               p1 = _sc_skip_wsp (p1);
 
               char *pp = p1;
+              samuchar_t saw_plus = 0;
 
               while (*pp != '\0' && *pp != ']')
-                pp++;
+                {
+                  if (*pp == '+')
+                    {
+                      saw_plus = 1;
+                      break;
+                    }
+
+                  pp++;
+                }
+
+              samuint_t p = 0;
+              samuint_t q = 1;
+
+              char *ppp = pp;
+              if (saw_plus)
+                {
+                  ++pp;
+                  pp = _sc_skip_wsp (pp);
+
+                  char *qp = pp;
+                  while (*qp != '\0' && *qp != '*' && *qp != ']'
+                         && isdigit (*qp))
+                    qp++;
+
+                  dbg (printf ("%s\n%s\n", pp, qp));
+
+                  samuchar_t er = 0;
+                  p = _str_makenum (pp, qp, &er);
+
+                  if (er > 0)
+                    {
+                      here;
+                      printf ("err: %d\n", er);
+                      sam_exit (er);
+                    }
+
+                  qp = _sc_skip_wsp (qp);
+
+                  if (*qp == '*')
+                    {
+                      pp = ++qp;
+                      pp = qp = _sc_skip_wsp (pp);
+
+                      while (*pp != '\0' && *pp != ']' && isdigit (*pp))
+                        pp++;
+
+                      q = _str_makenum (qp, pp, &er);
+
+                      if (er > 0)
+                        {
+                          here;
+                          printf ("err: %d\n", er);
+                          sam_exit (er);
+                        }
+                    }
+                }
 
               if (*p1 >= '0' && *p1 <= '9')
                 {
-
-                  assert (*pp == ']');
+                  if (!saw_plus)
+                    assert (*pp == ']');
 
                   samuchar_t er = 0;
-                  samuint_t rv = _str_makenum (p1, pp, &er);
+                  samuint_t rv = _str_makenum (p1, ppp, &er);
 
                   dbg (printf ("got [address]: %d (err = %d)\n", rv, er));
 
-                  TEXT = sam_cpu_append_insts (
-                      sam_opc_movrma ((samuchar_t)rg, rv), TEXT);
+                  if (saw_plus)
+                    {
+                      TEXT = sam_cpu_append_insts (
+                          sam_opc_movrma_am ((samuchar_t)rg, rv, p, q), TEXT);
+                    }
+                  else
+                    {
+                      TEXT = sam_cpu_append_insts (
+                          sam_opc_movrma ((samuchar_t)rg, rv), TEXT);
+                    }
                 }
               else
                 {
                   /* label */
-                  char *pn = malloc ((pp - p1 + 1) * sizeof (*pn));
+                  char *pn = malloc ((ppp - p1 + 1) * sizeof (*pn));
                   assert (pn != NULL);
 
-                  strncpy (pn, p1, pp - p1);
-                  pn[pp - p1] = '\0';
+                  strncpy (pn, p1, ppp - p1);
+                  pn[ppp - p1] = '\0';
+
+                  size_t pl = ppp - p1 - 1;
+
+                  while (pl > 0 && isspace (pn[pl]))
+                    pn[pl--] = '\0';
 
                   dbg (printf ("pn:(%s)\n", pn));
 
@@ -511,8 +582,16 @@ _skil_text (char *l, char *e)
                       exit (er);
                     }
 
-                  TEXT = sam_cpu_append_insts (
-                      sam_opc_movrma ((samuchar_t)rg, loc), TEXT);
+                  if (saw_plus)
+                    {
+                      TEXT = sam_cpu_append_insts (
+                          sam_opc_movrma_am ((samuchar_t)rg, loc, p, q), TEXT);
+                    }
+                  else
+                    {
+                      TEXT = sam_cpu_append_insts (
+                          sam_opc_movrma ((samuchar_t)rg, loc), TEXT);
+                    }
 
                   free (pn);
                 }

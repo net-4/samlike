@@ -6,22 +6,23 @@
 
 enum Opcodes
 {
-  OPC_MOVI = 1,     /* mov reg, imm32 */
-  OPC_MOV_R_R = 2,  /* mov reg1, reg2 */
-  OPC_MOV_R_MA = 3, /* mov reg, [2-byte address] */
-  OPC_LEAI = 4,     /* lea reg, imm/label */
-  OPC_CALL = 5,     /* call 2-byte location */
-  OPC_RET = 6,      /* ret */
-  OPC_NOP = 7,      /* nop */
-  OPC_PUSH_R = 8,
-  OPC_PUSHI = 9,
-  OPC_POP = 10,
-  OPC_JUMP_ABS = 11, /* 2-byte jump address */
-  OPC_ADD_R_R = 12,  /* add reg1, reg2 */
-  OPC_ADDI = 13,     /* add reg, imm8 */
-  OPC_ADDI2 = 14,    /* add reg, imm32 */
-  OPC_SUB_R_R = 15,
-  OPC_EXIT = 16,
+  OPC_MOVI = 1,        /* mov reg, imm32 */
+  OPC_MOV_R_R = 2,     /* mov reg1, reg2 */
+  OPC_MOV_R_MA = 3,    /* mov reg, [2-byte address] */
+  OPC_MOV_R_MA_AM = 4, /* mov reg, [addr + p(1-byte) * q(1-byte)] */
+  OPC_LEAI = 5,        /* lea reg, imm/label */
+  OPC_CALL = 6,        /* call 2-byte location */
+  OPC_RET = 7,         /* ret */
+  OPC_NOP = 8,         /* nop */
+  OPC_PUSH_R = 9,
+  OPC_PUSHI = 10,
+  OPC_POP = 11,
+  OPC_JUMP_ABS = 12, /* 2-byte jump address */
+  OPC_ADD_R_R = 13,  /* add reg1, reg2 */
+  OPC_ADDI = 14,     /* add reg, imm8 */
+  OPC_ADDI2 = 15,    /* add reg, imm32 */
+  OPC_SUB_R_R = 16,
+  OPC_EXIT = 17,
   OPC_COUNT
 };
 
@@ -41,6 +42,8 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_movi (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_movrr (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_movrma (samuchar_t, samuint_t);
+  SAMLIKE_API si_ret sam_opc_movrma_am (samuchar_t, samuint_t, samuchar_t,
+                                        samuchar_t);
   SAMLIKE_API si_ret sam_opc_leai (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_jumpabs (samuint_t);
   SAMLIKE_API si_ret sam_opc_addrr (samuchar_t, samuchar_t);

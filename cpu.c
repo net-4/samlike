@@ -138,6 +138,26 @@ _emulate_one ()
       }
       break;
 
+    case OPC_MOV_R_MA_AM:
+      {
+        samuchar_t u = NEXT;
+        struct __sam_i2 vi = _next2 ();
+        samuint_t v = _ijin2 (vi);
+
+        samuchar_t p = NEXT;
+        samuchar_t q = NEXT;
+        samuint_t offt = p * q;
+
+        v += offt;
+
+        dbg (printf (
+            "movrmaam\n\t\tu = %d\n\t\tv = %d\n\t\tp = %d\n\t\tq = %d\n", u, v,
+            p, q));
+
+        REG (u) = MEMORY (v);
+      }
+      break;
+
     case OPC_LEAI:
       {
         samuchar_t u = NEXT;

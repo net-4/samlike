@@ -48,6 +48,21 @@ sam_opc_movrma (samuchar_t u, samuint_t v)
 }
 
 SAMLIKE_API si_ret
+sam_opc_movrma_am (samuchar_t u, samuint_t v, samuchar_t p, samuchar_t q)
+{
+  IB.v[0] = OPC_MOV_R_MA_AM;
+
+  IB.v[1] = u;
+  IB.v[2] = (v >> 8) & 0xFF;
+  IB.v[3] = v & 0xFF;
+  IB.v[4] = p;
+  IB.v[5] = q;
+
+  IB.len = 6;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
 sam_opc_leai (samuchar_t u, samuint_t v)
 {
   IB.v[0] = OPC_LEAI;
