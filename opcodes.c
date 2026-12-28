@@ -90,17 +90,6 @@ sam_opc_movrrma_am (samuchar_t u, samuchar_t v, samuchar_t p, samuchar_t q)
 }
 
 SAMLIKE_API si_ret
-sam_opc_leai (samuchar_t u, samuint_t v)
-{
-  IB.v[0] = OPC_LEAI;
-  IB.v[1] = u;
-  IB.v[2] = v;
-
-  IB.len = 3;
-  return &IB;
-}
-
-SAMLIKE_API si_ret
 sam_opc_ret ()
 {
   IB.v[0] = OPC_RET;
@@ -224,5 +213,45 @@ sam_opc_exit ()
 
   IB.len = 1;
 
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_lear (samuchar_t u, samuint_t v)
+{
+  IB.v[0] = OPC_LEA_R;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+
+  IB.len = 3;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_learpmaam (samuchar_t u, samuchar_t v, samuchar_t p, samuchar_t q)
+{
+  IB.v[0] = OPC_LEA_RPMA_AM;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+  IB.v[3] = p;
+  IB.v[4] = q;
+
+  IB.len = 5;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_learmmaam (samuchar_t u, samuchar_t v, samuchar_t p, samuchar_t q)
+{
+  IB.v[0] = OPC_LEA_RMMA_AM;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+  IB.v[3] = p;
+  IB.v[4] = q;
+
+  IB.len = 5;
   return &IB;
 }

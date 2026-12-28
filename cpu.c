@@ -186,19 +186,44 @@ _emulate_one ()
       }
       break;
 
-    case OPC_LEAI:
+    case OPC_LEA_R:
       {
         samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
 
+        dbg (printf ("lear\tu = %d\tv = %d\n", u, v));
+
+        REG (u) = REG (v);
+      }
+      break;
+
+    case OPC_LEA_RPMA_AM:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
         samuchar_t p = NEXT;
         samuchar_t q = NEXT;
-        samuchar_t r = NEXT;
-        samuchar_t s = NEXT;
 
-        samuint_t v = s | (((samuint_t)r) << 8) | (((samuint_t)r) << 16)
-                      | (((samuint_t)p) << 24);
+        samuint_t pq = (samuint_t)p * q;
 
-        REG (u) = v;
+        pq = REG (v) + pq;
+
+        REG (u) = pq;
+      }
+      break;
+
+    case OPC_LEA_RMMA_AM:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
+        samuchar_t p = NEXT;
+        samuchar_t q = NEXT;
+
+        samuint_t pq = (samuint_t)p * q;
+
+        pq = REG (v) - pq;
+
+        REG (u) = pq;
       }
       break;
 

@@ -12,19 +12,21 @@ enum Opcodes
   OPC_MOV_R_MA_AM = 4,  /* mov reg, [addr + p(1-byte) * q(1-byte)] */
   OPC_MOV_R_RMA = 5,    /* mov reg, [%reg] */
   OPC_MOV_R_RMA_AM = 6, /* mov reg, [%reg + p(1-byte) * q(1-byte)] */
-  OPC_LEAI = 7,         /* lea reg, imm/label */
-  OPC_CALL = 8,         /* call 2-byte location */
-  OPC_RET = 9,          /* ret */
-  OPC_NOP = 10,         /* nop */
-  OPC_PUSH_R = 11,
-  OPC_PUSHI = 12,
-  OPC_POP = 13,
-  OPC_JUMP_ABS = 14, /* 2-byte jump address */
-  OPC_ADD_R_R = 15,  /* add reg1, reg2 */
-  OPC_ADDI = 16,     /* add reg, imm8 */
-  OPC_ADDI2 = 17,    /* add reg, imm32 */
-  OPC_SUB_R_R = 18,
-  OPC_EXIT = 19,
+  OPC_LEA_R = 7,        /* lea reg1, [reg2] */
+  OPC_LEA_RPMA_AM = 8,  /* lea reg1, [reg2 + p(1-byte) * q(1-byte)] */
+  OPC_LEA_RMMA_AM = 9,  /* lea reg1, [reg2 - p(1-byte) * q(1-byte)] */
+  OPC_CALL = 10,        /* call 2-byte location */
+  OPC_RET = 11,         /* ret */
+  OPC_NOP = 12,         /* nop */
+  OPC_PUSH_R = 13,
+  OPC_PUSHI = 14,
+  OPC_POP = 15,
+  OPC_JUMP_ABS = 16, /* 2-byte jump address */
+  OPC_ADD_R_R = 17,  /* add reg1, reg2 */
+  OPC_ADDI = 18,     /* add reg, imm8 */
+  OPC_ADDI2 = 19,    /* add reg, imm32 */
+  OPC_SUB_R_R = 20,
+  OPC_EXIT = 21,
   OPC_COUNT
 };
 
@@ -49,7 +51,11 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_movrrma (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_movrrma_am (samuchar_t, samuchar_t, samuchar_t,
                                          samuchar_t);
-  SAMLIKE_API si_ret sam_opc_leai (samuchar_t, samuint_t);
+  SAMLIKE_API si_ret sam_opc_lear (samuchar_t, samuint_t);
+  SAMLIKE_API si_ret sam_opc_learpmaam (samuchar_t, samuchar_t, samuchar_t,
+                                        samuchar_t);
+  SAMLIKE_API si_ret sam_opc_learmmaam (samuchar_t, samuchar_t, samuchar_t,
+                                        samuchar_t);
   SAMLIKE_API si_ret sam_opc_jumpabs (samuint_t);
   SAMLIKE_API si_ret sam_opc_addrr (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_addi (samuchar_t, samuchar_t);
