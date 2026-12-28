@@ -103,7 +103,7 @@ sc_init ()
   if (STATE == NULL)
     {
       printf ("null state: call sc_preprocess (sc_state *) first\n");
-      exit (-1);
+      sam_exit (-1);
     }
 
   while (!(STATE->signals.stop))
@@ -607,7 +607,7 @@ _skil_text (char *l, char *e)
                               printf ("label '%s' not found\n", pn);
                             }
 
-                          exit (er);
+                          sam_exit (er);
                         }
 
                       if (saw_plus)
