@@ -37,11 +37,13 @@ enum SamlikeRegisters
   REG_R5 = 6,
   REG_R6 = 7,
   REG_R7 = 8,
-  REG_RSP = 9,
-  REG_RBP = 10,
-  REG_RSI = 11,
-  REG_RDI = 12,
-  REG_RCX = 13,
+  REG_R8 = 9,
+  REG_R9 = 10,
+  REG_RSP = 11,
+  REG_RBP = 12,
+  REG_RSI = 13,
+  REG_RDI = 14,
+  REG_RCX = 15,
   REG_COUNT,
 };
 
