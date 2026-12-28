@@ -6,7 +6,7 @@
   mov r0, 5
   mov r1, r0
   mov r2, [var]
-  mov r3, [var + 1 * 8]
+  mov r3, [var + 2]
 
   exit
   

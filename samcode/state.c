@@ -528,6 +528,13 @@ _skil_text (char *l, char *e)
                           sam_exit (er);
                         }
                     }
+
+                  /* check that p and q are in bounds */
+                  if ((p >> 8) > 0 || (q >> 8) > 0)
+                    {
+                      printf ("offsets p&q out of bounds\n");
+                      sam_exit (1);
+                    }
                 }
 
               if (*p1 >= '0' && *p1 <= '9')
