@@ -36,6 +36,15 @@ static void _op_data_strtobytes (char *);
 
 static enum SamlikeRegisters _resolve_register (char *);
 
+static void _getline_ptrs (char *, char **, char **);
+
+static samuchar_t _pp_size_mov (char *, char *);
+static samuchar_t _pp_size_lea (char *, char *);
+
+static samuchar_t _pp_size_data_db (char *, char *);
+
+static void _pr_n (char *, size_t);
+
 /**
  * buffer variables for check operations
  * buf1: used by _next_label
@@ -83,6 +92,132 @@ SAMLIKE_API void
 sc_preprocess (sc_state_t *s)
 {
   _g = s;
+
+  enum _sc_CurrentSection cs = _sccs_DATA; /* current section */
+  samuint_t sc = 0;                        /* size counter */
+
+  /**
+   * Here we will one pass the
+   * entire source file
+   * to find out label names
+   * and store their memory location
+   */
+
+  char *le = NULL;
+  char *ls = NULL;
+
+  _getline_ptrs (s->code, &ls, &le);
+
+  while (*ls != '\0')
+    {
+      ls = _sc_skip_wsp (ls);
+      dbg (printf ("ls:(%s)\n", ls));
+
+      if (*ls == '.' && _next_label (ls + 1))
+        {
+          dbg (printf ("BUFFER1:(%s)\n", BUFFER1));
+
+          if (_str_startswith (ls, ".data:"))
+            {
+              dbg (printf ("got .data\n"));
+              cs = _sccs_DATA;
+              sc = MEMORY_LOCATION_DATA;
+            }
+          else if (_str_startswith (ls, ".text:"))
+            {
+              dbg (printf ("got .text\n"));
+              cs = _sccs_TEXT;
+              sc = MEMORY_LOCATION_TEXT;
+            }
+
+          ls = _sc_skip_wsp (BUFFER1);
+          ls++; // eat ':'
+        }
+      else if (_next_label (ls))
+        {
+          char *label_name_end = BUFFER1;
+
+          /* dbg (printf ("got le:(%s)\nlabel_name_end:(%s)\n", ls,
+                       label_name_end)); */
+
+          dbg (_pr_n (ls, label_name_end - ls));
+
+          _sc_addname (ls, label_name_end, sc);
+
+          ls = _sc_skip_wsp (label_name_end);
+          ls++; // eat ':'
+        }
+
+      if (ls >= le)
+        goto skip_sec_check;
+
+      ls = _sc_skip_wsp (ls);
+      switch (cs)
+        {
+        case _sccs_TEXT:
+          {
+            here;
+            if (_str_startswith (ls, "mov"))
+              {
+                samuchar_t t = _pp_size_mov (ls, le);
+                dbg (printf ("pp[mov]: %d\n", t));
+
+                sc += t;
+              }
+            else if (_str_startswith (ls, "lea"))
+              {
+                samuchar_t t = _pp_size_lea (ls, le);
+                dbg (printf ("pp[lea]: %d\n", t));
+
+                sc += t;
+              }
+            else if (_str_startswith (ls, "call"))
+              {
+                dbg (printf ("pp[call]: 3\n"));
+                sc += 3;
+              }
+            else if (_str_startswith (ls, "ret"))
+              {
+                dbg (printf ("pp[ret]: 1\n"));
+                sc += 1;
+              }
+            else if (_str_startswith (ls, "nop"))
+              {
+                dbg (printf ("pp[nop]: 1\n"));
+                sc += 1;
+              }
+            else if (_str_startswith (ls, "exit"))
+              {
+                dbg (printf ("pp[exit]: 1\n"));
+                sc += 1;
+              }
+          }
+          break;
+        case _sccs_DATA:
+          {
+            here;
+            if (_str_startswith (ls, "db"))
+              {
+                samuchar_t t = _pp_size_data_db (ls, le);
+                dbg (printf ("pp[data db]: %d\n", t));
+
+                sc += t;
+              }
+          }
+          break;
+        default:
+          break;
+        }
+
+    skip_sec_check:
+
+      if (*le == '\0')
+        ls = le;
+      else
+        ls = ++le;
+
+      _getline_ptrs (le, &ls, &le);
+    }
 }
 
 SAMLIKE_API sc_name_t
@@ -151,25 +286,19 @@ _sc_init_line (char *l_end)
 
   if (_next_label (c))
     {
-      char *label_name = BUFFER1;
-
-      /**
-       * NOTE: since data section is
-       * the first section in the emulator,
-       * our datum is data_start,
-       * even when our current section
-       * is text section
-       */
-      _sc_addname (c, label_name,
-                   (samuint_t)((STATE->cs == _sccs_TEXT ? (STATE->text_cur)
-                                                        : (STATE->data_cur))
-                               - DATUM));
+      if (*BUFFER1 != ':')
+        {
+          BUFFER1 = _sc_skip_wsp (BUFFER1);
+        }
 
       c = BUFFER1 + 1; /* eat ':' */
     }
 
   if (c == l_end)
-    return;
+    {
+      STATE->code = _sc_skip_wsp (l_end);
+      return;
+    }
 
   switch (STATE->cs)
     {
@@ -233,6 +362,25 @@ _next_label (char *c)
         {
           /* continue forward */
         }
+      else if (cc == ' ')
+        {
+          char *cp = c;
+          /**
+           * someone can `.text     :`
+           */
+          while (*c != '\0' && isspace (*c))
+            c++;
+
+          if (*c == ':')
+            {
+              BUFFER1 = --cp;
+              return 1;
+            }
+          else
+            {
+              return 0;
+            }
+        }
       else
         {
           if (cc == ':')
@@ -271,7 +419,7 @@ _sc_addname (char *n_st, char *n_end, samuint_t v)
         }
     }
 
-  dbg (printf ("n = %s\n", n));
+  dbg (printf ("n = %s\nv = %d\n", n, v));
 
   if (saw_name == -1)
     {
@@ -402,10 +550,10 @@ _skil_data (char *l, char *e)
           if (p2 < e)
             p2 = _str_getnextc_withf (p2, ',', e);
         }
-
-      STATE->code = _sc_skip_wsp (e);
-      dbg (printf ("state.code:(%s)\n", STATE->code));
     }
+
+  STATE->code = _sc_skip_wsp (e);
+  dbg (printf ("state.code:(%s)\n", STATE->code));
 
   /* this is intentional */
   if (l == e)
@@ -786,10 +934,51 @@ _skil_text (char *l, char *e)
       l += 4;
       l = _sc_skip_wsp (l);
 
+      if (l >= e)
+        {
+          printf ("syntax error for call\n");
+          sam_exit (1);
+        }
+
       char *p1 = l;
+      char *p2 = e - 1;
+
+      while (p2 > p1 && isspace (*p2))
+        p2--;
 
       if (*p1 >= '0' && *p1 <= '9')
         {
+          samuchar_t er = 0;
+          samuint_t rv = _str_makenum (p1, p2 + 1, &er);
+
+          if (er > 0)
+            {
+              printf ("call_err: %d\n", er);
+              sam_exit (er);
+            }
+
+          TEXT = sam_cpu_append_insts (sam_opc_call (rv), TEXT);
+        }
+      else
+        {
+          /* label */
+
+          /* quick workaround */
+          samchar_t t = *(p2 + 1);
+          *(p2 + 1) = '\0';
+
+          samuchar_t er = 0;
+          samuint_t v = _sc_getname (p1, &er);
+
+          if (er > 0)
+            {
+              printf ("label err: %d\n", er);
+              sam_exit (er);
+            }
+
+          *(p2 + 1) = t;
+
+          TEXT = sam_cpu_append_insts (sam_opc_call (v), TEXT);
         }
     }
 
@@ -888,6 +1077,171 @@ _sc_getname (char *s, samuchar_t *er)
     *er = SCERR_NAME_NOT_FOUND;
 
   return 0;
+}
+
+static void
+_getline_ptrs (char *src, char **ls, char **le)
+{
+  *ls = src++;
+
+  while (*src != '\0' && *src != '\n')
+    src++;
+
+  *le = src;
+}
+
+static samuchar_t
+_pp_size_mov (char *s, char *e)
+{
+  s += 3; // eat mov
+  s = _sc_skip_wsp (s);
+
+  samuchar_t res = 0;
+
+  assert (*s == 'r' || *s == 'R');
+  char *c = _str_getnextc_withf (s, ',', e);
+  c = _sc_skip_wsp (++c);
+
+  if (*c == 'r' || *c == 'R')
+    {
+      res = 3;
+    }
+  else if (*c >= '0' && *c <= '9')
+    {
+      res = 6;
+    }
+  else if (*c == '[')
+    {
+      c = _sc_skip_wsp (++c);
+
+      if (*c == '%')
+        {
+          samuchar_t saw_plus = 0;
+
+          while (*c != '\0' && *c != ']')
+            {
+              if (*c == '+')
+                {
+                  saw_plus = 1;
+                  break;
+                }
+              c++;
+            }
+
+          if (saw_plus)
+            res = 5;
+          else
+            res = 3;
+        }
+      else
+        {
+          samuchar_t saw_plus = 0;
+
+          while (*c != '\0' && *c != ']')
+            {
+              if (*c == '+')
+                {
+                  saw_plus = 1;
+                  break;
+                }
+              c++;
+            }
+
+          if (saw_plus)
+            res = 6;
+          else
+            res = 4;
+        }
+    }
+
+  return res;
+}
+
+static samuchar_t
+_pp_size_lea (char *s, char *e)
+{
+  s += 3; // eat lea
+  s = _sc_skip_wsp (s);
+
+  samuchar_t res = 0;
+
+  assert (*s == 'r' || *s == 'R');
+
+  s = _str_getnextc_withf (s, ',', e);
+  s = _sc_skip_wsp (++s);
+
+  assert (*s == '[');
+  s = _sc_skip_wsp (++s);
+
+  assert (*s == '%');
+
+  samuchar_t saw_pm = 0;
+  while (*s != '\0' && *s != ']')
+    {
+      if (*s == '+' || *s == '-')
+        {
+          saw_pm = 1;
+          break;
+        }
+
+      s++;
+    }
+
+  if (saw_pm)
+    res = 5;
+  else
+    res = 3;
+
+  return res;
+}
+
+static samuchar_t
+_pp_size_data_db (char *s, char *e)
+{
+  s += 2;
+  s = _sc_skip_wsp (s);
+
+  samuchar_t res = 0;
+
+  while (s < e)
+    {
+      if (*s >= '0' && *s <= '9')
+        {
+          res += 1;
+          s = _str_getnextc_withf (s, ',', e);
+          s = _sc_skip_wsp (++s);
+        }
+      else if (*s == '\'' || *s == '\"')
+        {
+          samchar_t st = *s;
+          s++;
+
+          samuint_t slen = 0;
+
+          while (s < e && *s != st)
+            {
+              slen++;
+              s++;
+            }
+
+          res += slen;
+          s++;
+
+          s = _str_getnextc_withf (s, ',', e);
+          s = _sc_skip_wsp (++s);
+        }
+    }
+
+  return res;
+}
+
+static void
+_pr_n (char *a, size_t s)
+{
+  for (size_t i = 0; i < s; i++)
+    printf ("%c", *(a + i));
+
+  printf ("\n");
 }
 
 #undef DATA

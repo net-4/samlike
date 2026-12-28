@@ -236,7 +236,7 @@ _emulate_one ()
         struct __sam_i4 ip_split = _ispl (CPU->ip);
         _stack_push4 (ip_split.a, ip_split.b, ip_split.c, ip_split.d);
 
-        CPU->ip = _ijin2 (v2);
+        CPU->ip = _ijin2 (v2) - 1;
 
         dbg (printf (
             "call\t\tv2.a = %d\n\t\tv2.b = %d\n\t\tIP = %d\n\t\tIP_OLD = %d\n",
@@ -303,7 +303,7 @@ _emulate_one ()
 
         dbg (printf ("jumpabs\t\tj = %d\n", j));
 
-        CPU->ip = j;
+        CPU->ip = j - 1;
       }
       break;
 
