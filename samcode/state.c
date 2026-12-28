@@ -858,7 +858,7 @@ _resolve_register (char *s)
     {
       c = *(s + 1);
 
-      if (c >= '0' && c <= '9')
+      if (c >= '0' && c <= '7')
         return (c - '0') + REG_R0;
       else if (c == 's' && *(s + 2) == 'p')
         return REG_RSP;
