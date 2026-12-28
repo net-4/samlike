@@ -8,6 +8,7 @@
   mov r2, [var]
   mov r3, [var + 2]
   mov r4, [%r0]
+  mov r5, [%r0 + 1 * 8]
 
   exit
   

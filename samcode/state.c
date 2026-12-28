@@ -578,9 +578,20 @@ _skil_text (char *l, char *e)
                     {
                       enum SamlikeRegisters rg2 = _resolve_register (pn + 1);
 
-                      TEXT = sam_cpu_append_insts (
-                          sam_opc_movrrma ((samuchar_t)rg, (samuchar_t)rg2),
-                          TEXT);
+                      if (saw_plus)
+                        {
+                          TEXT = sam_cpu_append_insts (
+                              sam_opc_movrrma_am ((samuchar_t)rg,
+                                                  (samuchar_t)rg2, p, q),
+                              TEXT);
+                        }
+                      else
+                        {
+                          TEXT = sam_cpu_append_insts (
+                              sam_opc_movrrma ((samuchar_t)rg,
+                                               (samuchar_t)rg2),
+                              TEXT);
+                        }
                     }
                   else
                     {

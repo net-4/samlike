@@ -169,6 +169,23 @@ _emulate_one ()
       }
       break;
 
+    case OPC_MOV_R_RMA_AM:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
+
+        samuchar_t p = NEXT;
+        samuchar_t q = NEXT;
+        samuint_t offt = p * q;
+
+        dbg (printf (
+            "movrrmaam\n\t\tu = %d\n\t\tv = %d\n\t\tp = %d\n\t\tq = %d\n", u,
+            v, p, q));
+
+        REG (u) = MEMORY (REG (v) + offt);
+      }
+      break;
+
     case OPC_LEAI:
       {
         samuchar_t u = NEXT;

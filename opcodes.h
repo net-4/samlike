@@ -6,24 +6,25 @@
 
 enum Opcodes
 {
-  OPC_MOVI = 1,        /* mov reg, imm32 */
-  OPC_MOV_R_R = 2,     /* mov reg1, reg2 */
-  OPC_MOV_R_MA = 3,    /* mov reg, [2-byte address] */
-  OPC_MOV_R_MA_AM = 4, /* mov reg, [addr + p(1-byte) * q(1-byte)] */
-  OPC_MOV_R_RMA = 5,   /* mov reg, [reg] */
-  OPC_LEAI = 6,        /* lea reg, imm/label */
-  OPC_CALL = 7,        /* call 2-byte location */
-  OPC_RET = 8,         /* ret */
-  OPC_NOP = 9,         /* nop */
-  OPC_PUSH_R = 10,
-  OPC_PUSHI = 11,
-  OPC_POP = 12,
-  OPC_JUMP_ABS = 13, /* 2-byte jump address */
-  OPC_ADD_R_R = 14,  /* add reg1, reg2 */
-  OPC_ADDI = 15,     /* add reg, imm8 */
-  OPC_ADDI2 = 16,    /* add reg, imm32 */
-  OPC_SUB_R_R = 17,
-  OPC_EXIT = 18,
+  OPC_MOVI = 1,         /* mov reg, imm32 */
+  OPC_MOV_R_R = 2,      /* mov reg1, reg2 */
+  OPC_MOV_R_MA = 3,     /* mov reg, [2-byte address] */
+  OPC_MOV_R_MA_AM = 4,  /* mov reg, [addr + p(1-byte) * q(1-byte)] */
+  OPC_MOV_R_RMA = 5,    /* mov reg, [%reg] */
+  OPC_MOV_R_RMA_AM = 6, /* mov reg, [%reg + p(1-byte) * q(1-byte)] */
+  OPC_LEAI = 7,         /* lea reg, imm/label */
+  OPC_CALL = 8,         /* call 2-byte location */
+  OPC_RET = 9,          /* ret */
+  OPC_NOP = 10,         /* nop */
+  OPC_PUSH_R = 11,
+  OPC_PUSHI = 12,
+  OPC_POP = 13,
+  OPC_JUMP_ABS = 14, /* 2-byte jump address */
+  OPC_ADD_R_R = 15,  /* add reg1, reg2 */
+  OPC_ADDI = 16,     /* add reg, imm8 */
+  OPC_ADDI2 = 17,    /* add reg, imm32 */
+  OPC_SUB_R_R = 18,
+  OPC_EXIT = 19,
   OPC_COUNT
 };
 
@@ -46,6 +47,8 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_movrma_am (samuchar_t, samuint_t, samuchar_t,
                                         samuchar_t);
   SAMLIKE_API si_ret sam_opc_movrrma (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_movrrma_am (samuchar_t, samuchar_t, samuchar_t,
+                                         samuchar_t);
   SAMLIKE_API si_ret sam_opc_leai (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_jumpabs (samuint_t);
   SAMLIKE_API si_ret sam_opc_addrr (samuchar_t, samuchar_t);
