@@ -632,6 +632,14 @@ _skil_text (char *l, char *e)
     {
       TEXT = sam_cpu_append_insts (sam_opc_exit (), TEXT);
     }
+  else if (_str_startswith (l, "ret"))
+    {
+      TEXT = sam_cpu_append_insts (sam_opc_ret (), TEXT);
+    }
+  else if (_str_startswith (l, "nop"))
+    {
+      TEXT = sam_cpu_append_insts (sam_opc_nop (), TEXT);
+    }
   else if (_str_startswith (l, "lea"))
     {
       l += 3;
