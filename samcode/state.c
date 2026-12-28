@@ -781,6 +781,17 @@ _skil_text (char *l, char *e)
             }
         }
     }
+  else if (_str_startswith (l, "call"))
+    {
+      l += 4;
+      l = _sc_skip_wsp (l);
+
+      char *p1 = l;
+
+      if (*p1 >= '0' && *p1 <= '9')
+        {
+        }
+    }
 
   STATE->code = _sc_skip_wsp (e);
   dbg (printf ("state.code:(%s)\n", STATE->code));

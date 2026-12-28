@@ -99,7 +99,7 @@ _emulate_one ()
         samuchar_t s = NEXT;
 
         samuint_t v = ((samuint_t)s) | (((samuint_t)r) << 8)
-                      | (((samuint_t)r) << 16) | (((samuint_t)p) << 24);
+                      | (((samuint_t)q) << 16) | (((samuint_t)p) << 24);
 
         dbg (printf ("movi\t\tu = %d\n\t\tp = %d\n\t\tq = %d\n\t\tr = "
                      "%d\n\t\ts = %d\n\t\tv = %d\n",
