@@ -1042,6 +1042,55 @@ _skil_text (char *l, char *e)
           TEXT = sam_cpu_append_insts (sam_opc_jumpabs (rv), TEXT);
         }
     }
+  else if (_str_startswith (l, "add"))
+    {
+      l += 3;
+
+      samuchar_t vi32b = 0; /* second arg (v) is 32 bits */
+      if (*l == '2')
+        {
+          /* add2 */
+          vi32b = 1;
+          l++;
+        }
+
+      l = _sc_skip_wsp (l);
+      assert (*l == 'r' || *l == 'R');
+
+      enum SamlikeRegisters r1 = _resolve_register (l);
+
+      l = _str_getnextc_withf (l, ',', e);
+      l = _sc_skip_wsp (++l);
+
+      if (*l == 'r' || *l == 'R')
+        {
+          enum SamlikeRegisters r2 = _resolve_register (l);
+
+          TEXT = sam_cpu_append_insts (
+              sam_opc_addrr ((samuchar_t)r1, (samuchar_t)r2), TEXT);
+        }
+      else
+        {
+          char *p2 = e - 1;
+
+          while (p2 > l && isspace (*p2))
+            p2--;
+
+          samuchar_t er = 0;
+          samuint_t v = _str_makenum (l, p2 + 1, &er);
+
+          if (vi32b)
+            {
+              TEXT = sam_cpu_append_insts (sam_opc_addi2 ((samuchar_t)r1, v),
+                                           TEXT);
+            }
+          else
+            {
+              TEXT = sam_cpu_append_insts (
+                  sam_opc_addi ((samuchar_t)r1, (samuchar_t)(v & 0xFF)), TEXT);
+            }
+        }
+    }
 
   STATE->code = _sc_skip_wsp (e);
   dbg (printf ("state.code:(%s)\n", STATE->code));
