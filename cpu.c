@@ -74,6 +74,30 @@ sam_cpu_emulate (cpu_t *c)
   printf ("stopped at ip=%d\n", CPU->ip);
 }
 
+/**
+ * Instructions implemented:
+ * - OPC_MOVI
+ * - OPC_MOV_R_R
+ * - OPC_MOV_R_MA
+ * - OPC_MOV_R_MA_AM
+ * - OPC_MOV_R_RMA
+ * - OPC_MOV_R_RMA_AM
+ * - OPC_LEA_R
+ * - OPC_LEA_RPMA_AM
+ * - OPC_LEA_RMMA_AM
+ * - OPC_CALL
+ * - OPC_RET
+ * - OPC_NOP
+ * - OPC_POP
+ * - OPC_PUSHI
+ * - OPC_PUSH_R
+ * - OPC_JUMP_ABS
+ * - OPC_ADDI
+ * - OPC_ADDI2
+ * - OPC_ADD_R_R
+ * - OPC_SUB_R_R
+ * - OPC_EXIT
+ */
 void
 _emulate_one ()
 {
