@@ -560,6 +560,23 @@ _skil_data (char *l, char *e)
     return;
 }
 
+/**
+ * Instructions implemented:
+ * - OPC_MOVI
+ * - OPC_MOV_R_R
+ * - OPC_MOV_R_MA
+ * - OPC_MOV_R_RMA
+ * - OPC_MOV_R_MA_AM
+ * - OPC_MOV_R_RMA_AM
+ * - OPC_EXIT
+ * - OPC_NOP
+ * - OPC_RET
+ * - OPC_LEA_R
+ * - OPC_LEA_RPMA_AM
+ * - OPC_LEA_RMMA_AM
+ * - OPC_CALL
+ * - OPC_JUMP_ABS
+ */
 static void
 _skil_text (char *l, char *e)
 {
@@ -979,6 +996,50 @@ _skil_text (char *l, char *e)
           *(p2 + 1) = t;
 
           TEXT = sam_cpu_append_insts (sam_opc_call (v), TEXT);
+        }
+    }
+  else if (_str_startswith (l, "jmp"))
+    {
+      l += 3;
+      l = _sc_skip_wsp (l);
+
+      char *p1 = l;
+      char *p2 = e - 1;
+
+      while (p2 > p1 && isspace (*p2))
+        p2--;
+
+      if (*p1 >= '0' && *p1 <= '9')
+        {
+          samuchar_t er = 0;
+          samuint_t v = _str_makenum (p1, p2 + 1, &er);
+
+          if (er > 0)
+            {
+              printf ("invalid number, err: %d\n", er);
+              sam_exit (er);
+            }
+
+          TEXT = sam_cpu_append_insts (sam_opc_jumpabs (v), TEXT);
+        }
+      else
+        {
+          /* label */
+          samuchar_t t = *(p2 + 1);
+          *(p2 + 1) = '\0';
+
+          samuchar_t er = 0;
+          samuint_t rv = _sc_getname (p1, &er);
+
+          if (er > 0)
+            {
+              printf ("label err: %d\n", er);
+              sam_exit (er);
+            }
+
+          *(p2 + 1) = t;
+
+          TEXT = sam_cpu_append_insts (sam_opc_jumpabs (rv), TEXT);
         }
     }
 

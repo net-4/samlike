@@ -1,7 +1,5 @@
 .text:
-  call f1
+l1:
+  mov r0, 10
+  jmp l1
   exit
-
-f1:
-  mov r0, 100
-  ret
