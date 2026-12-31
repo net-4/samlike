@@ -162,10 +162,10 @@ sc_preprocess (sc_state_t *s)
           ls++; // eat ':'
         }
 
+      ls = _sc_skip_wsp (ls);
       if (ls >= le)
         goto skip_sec_check;
 
-      ls = _sc_skip_wsp (ls);
       switch (cs)
         {
         case _sccs_TEXT:
