@@ -1042,6 +1042,94 @@ _skil_text (char *l, char *e)
           TEXT = sam_cpu_append_insts (sam_opc_jumpabs (rv), TEXT);
         }
     }
+  else if (_str_startswith (l, "jz"))
+    {
+      l += 2;
+      l = _sc_skip_wsp (l);
+
+      char *p1 = l;
+      char *p2 = e - 1;
+
+      while (p2 > p1 && isspace (*p2))
+        p2--;
+
+      if (*p1 >= '0' && *p1 <= '9')
+        {
+          samuchar_t er = 0;
+          samuint_t v = _str_makenum (p1, p2 + 1, &er);
+
+          if (er > 0)
+            {
+              printf ("invalid number, err: %d\n", er);
+              sam_exit (er);
+            }
+
+          TEXT = sam_cpu_append_insts (sam_opc_jz (v), TEXT);
+        }
+      else
+        {
+          /* label */
+          samuchar_t t = *(p2 + 1);
+          *(p2 + 1) = '\0';
+
+          samuchar_t er = 0;
+          samuint_t rv = _sc_getname (p1, &er);
+
+          if (er > 0)
+            {
+              printf ("label err: %d\n", er);
+              sam_exit (er);
+            }
+
+          *(p2 + 1) = t;
+
+          TEXT = sam_cpu_append_insts (sam_opc_jz (rv), TEXT);
+        }
+    }
+  else if (_str_startswith (l, "jnz"))
+    {
+      l += 3;
+      l = _sc_skip_wsp (l);
+
+      char *p1 = l;
+      char *p2 = e - 1;
+
+      while (p2 > p1 && isspace (*p2))
+        p2--;
+
+      if (*p1 >= '0' && *p1 <= '9')
+        {
+          samuchar_t er = 0;
+          samuint_t v = _str_makenum (p1, p2 + 1, &er);
+
+          if (er > 0)
+            {
+              printf ("invalid number, err: %d\n", er);
+              sam_exit (er);
+            }
+
+          TEXT = sam_cpu_append_insts (sam_opc_jnz (v), TEXT);
+        }
+      else
+        {
+          /* label */
+          samuchar_t t = *(p2 + 1);
+          *(p2 + 1) = '\0';
+
+          samuchar_t er = 0;
+          samuint_t rv = _sc_getname (p1, &er);
+
+          if (er > 0)
+            {
+              printf ("label err: %d\n", er);
+              sam_exit (er);
+            }
+
+          *(p2 + 1) = t;
+
+          TEXT = sam_cpu_append_insts (sam_opc_jnz (rv), TEXT);
+        }
+    }
   else if (_str_startswith (l, "add"))
     {
       l += 3;
@@ -1138,6 +1226,44 @@ _skil_text (char *l, char *e)
               TEXT = sam_cpu_append_insts (
                   sam_opc_subi ((samuchar_t)r1, (samuchar_t)(v & 0xFF)), TEXT);
             }
+        }
+    }
+  else if (_str_startswith (l, "cmp"))
+    {
+      l += 3;
+      l = _sc_skip_wsp (l);
+
+      assert (*l == 'r' || *l == 'R');
+
+      enum SamlikeRegisters r1 = _resolve_register (l);
+
+      l = _str_getnextc_withf (l, ',', e);
+      l = _sc_skip_wsp (++l);
+
+      if (*l == 'r' || *l == 'R')
+        {
+          enum SamlikeRegisters r2 = _resolve_register (l);
+
+          TEXT = sam_cpu_append_insts (
+              sam_opc_cmprr ((samuchar_t)r1, (samuchar_t)r2), TEXT);
+        }
+      else
+        {
+          char *p2 = e - 1;
+          while (p2 > l && isspace (*p2))
+            p2--;
+
+          samuchar_t er = 0;
+          samuint_t v = _str_makenum (l, p2 + 1, &er);
+
+          if (er > 0)
+            {
+              printf ("invalid number, err: %d\n", er);
+              sam_exit (er);
+            }
+
+          TEXT = sam_cpu_append_insts (
+              sam_opc_cmpri ((samuchar_t)r1, v & 0xFF), TEXT);
         }
     }
 

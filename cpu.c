@@ -506,6 +506,91 @@ _emulate_one ()
       }
       break;
 
+    case OPC_CMP_R_R:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
+
+        u = REG (u);
+        v = REG (v);
+
+        samuint_t uv = u - v;
+
+        /**
+         * ideally, CMP updates
+         * all 6 sign flags (CF, OF, ZF, SF, AF, PF
+         *
+         * we will build gradually
+         */
+        FLAGS (RF_CF) = u < v ? 1 : 0;
+        FLAGS (RF_ZF) = uv == 0 ? 1 : 0;
+        FLAGS (RF_SF) = (uv >> 31) & 1;
+        FLAGS (RF_PF)
+            = 1
+              - ((((uv & 0xFF) & 1) + ((uv & 0xFF) & 2) + ((uv & 0xFF) & 4)
+                  & ((uv & 0xFF) & 8) + ((uv & 0xFF) & 16) + ((uv & 0xFF) & 32)
+                        + ((uv & 0xFF) & 64) + ((uv & 0xFF) & 128)
+                        + ((uv & 0xFF) & 256))
+                 & 1);
+        FLAGS (RF_OF) = (((u ^ v) & (u ^ uv)) & ((samuint_t)1 << 31)) != 0;
+        FLAGS (RF_AF) = ((u ^ v ^ uv) & 0x10) != 0;
+      }
+      break;
+
+    case OPC_CMP_RI:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
+
+        u = REG (u);
+
+        samuint_t uv = u - v;
+
+        /**
+         * ideally, CMP updates
+         * all 6 sign flags (CF, OF, ZF, SF, AF, PF
+         *
+         * we will build gradually
+         */
+        FLAGS (RF_CF) = u < v ? 1 : 0;
+        FLAGS (RF_ZF) = uv == 0 ? 1 : 0;
+        FLAGS (RF_SF) = (uv >> 31) & 1;
+        FLAGS (RF_PF)
+            = 1
+              - ((((uv & 0xFF) & 1) + ((uv & 0xFF) & 2) + ((uv & 0xFF) & 4)
+                  & ((uv & 0xFF) & 8) + ((uv & 0xFF) & 16) + ((uv & 0xFF) & 32)
+                        + ((uv & 0xFF) & 64) + ((uv & 0xFF) & 128)
+                        + ((uv & 0xFF) & 256))
+                 & 1);
+        FLAGS (RF_OF) = (((u ^ v) & (u ^ uv)) & ((samuint_t)1 << 31)) != 0;
+        FLAGS (RF_AF) = ((u ^ v ^ uv) & 0x10) != 0;
+      }
+      break;
+
+    case OPC_JZ:
+      {
+        struct __sam_i2 vi = _next2 ();
+        samuint_t v = _ijin2 (vi);
+
+        if (FLAGS (RF_ZF) == 1)
+          {
+            CPU->ip = v - 1;
+          }
+      }
+      break;
+
+    case OPC_JNZ:
+      {
+        struct __sam_i2 vi = _next2 ();
+        samuint_t v = _ijin2 (vi);
+
+        if (FLAGS (RF_ZF) == 0)
+          {
+            CPU->ip = v - 1;
+          }
+      }
+      break;
+
     case OPC_EXIT:
       {
         CPU->signals.stop = 1;

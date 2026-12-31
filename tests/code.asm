@@ -3,7 +3,6 @@
 
 l1:
     sub r0, 1
-    cmp r0, 0
+    cmp r0, 1
     jnz l1
-l2:
     exit

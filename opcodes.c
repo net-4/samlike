@@ -282,3 +282,51 @@ sam_opc_subi2 (samuchar_t u, samuint_t v)
   IB.len = 6;
   return &IB;
 }
+
+SAMLIKE_API si_ret
+sam_opc_cmprr (samuchar_t u, samuchar_t v)
+{
+  IB.v[0] = OPC_CMP_R_R;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+
+  IB.len = 3;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_cmpri (samuchar_t u, samuchar_t v)
+{
+  IB.v[0] = OPC_CMP_RI;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+
+  IB.len = 3;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_jnz (samuint_t u)
+{
+  IB.v[0] = OPC_JNZ;
+
+  IB.v[1] = (u >> 8) & 0xFF;
+  IB.v[2] = u & 0xFF;
+
+  IB.len = 3;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_jz (samuint_t u)
+{
+  IB.v[0] = OPC_JZ;
+
+  IB.v[1] = (u >> 8) & 0xFF;
+  IB.v[2] = u & 0xFF;
+
+  IB.len = 3;
+  return &IB;
+}

@@ -11,6 +11,9 @@ enum RegisterFlags
   RF_CF = 1,
   RF_ZF = 2,
   RF_SF = 3,
+  RF_OF = 4,
+  RF_PF = 5,
+  RF_AF = 6,
   RF_COUNT
 };
 

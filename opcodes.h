@@ -29,6 +29,10 @@ enum Opcodes
   OPC_SUBI = 21,
   OPC_SUBI2 = 22,
   OPC_EXIT = 23,
+  OPC_CMP_R_R = 24, /* cmp reg1, reg2 */
+  OPC_CMP_RI = 25,  /* cmp reg1, imm8 */
+  OPC_JNZ = 26,     /* jnz 2-byte address */
+  OPC_JZ = 27,      /* jz 2-byte-address */
   OPC_COUNT
 };
 
@@ -69,6 +73,10 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_ret ();
   SAMLIKE_API si_ret sam_opc_exit ();
   SAMLIKE_API si_ret sam_opc_nop ();
+  SAMLIKE_API si_ret sam_opc_cmprr (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_cmpri (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_jnz (samuint_t);
+  SAMLIKE_API si_ret sam_opc_jz (samuint_t);
 
   /* TODO */
   SAMLIKE_API si_ret sam_opc_pushr ();
