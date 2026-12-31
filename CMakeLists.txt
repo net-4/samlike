@@ -11,6 +11,7 @@ add_library(samlike STATIC
   sammem.h sammem.c
   cpu.h cpu.c
   opcodes.h opcodes.c
+  port_interface.h port_interface.c
   samlike.h samlike.c)
 
 add_subdirectory(samcode)
