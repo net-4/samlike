@@ -496,7 +496,7 @@ _emulate_one ()
         dbg (printf ("subi\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
                      u, v, uu, w));
 
-        if (w < uu || w < v)
+        if (uu < v)
           {
             /* overflow */
             FLAGS (RF_CF) = 1;
@@ -526,7 +526,7 @@ _emulate_one ()
         dbg (printf ("subi2\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
                      u, v, uu, w));
 
-        if (w < uu || w < v)
+        if (uu < v)
           {
             /* overflow */
             FLAGS (RF_CF) = 1;
@@ -561,15 +561,14 @@ _emulate_one ()
         FLAGS (RF_CF) = u < v ? 1 : 0;
         FLAGS (RF_ZF) = uv == 0 ? 1 : 0;
         FLAGS (RF_SF) = (uv >> 31) & 1;
-        FLAGS (RF_PF)
-            = 1
-              - ((((uv & 0xFF) & 1) + ((uv & 0xFF) & 2) + ((uv & 0xFF) & 4)
-                  & ((uv & 0xFF) & 8) + ((uv & 0xFF) & 16) + ((uv & 0xFF) & 32)
-                        + ((uv & 0xFF) & 64) + ((uv & 0xFF) & 128)
-                        + ((uv & 0xFF) & 256))
-                 & 1);
         FLAGS (RF_OF) = (((u ^ v) & (u ^ uv)) & ((samuint_t)1 << 31)) != 0;
         FLAGS (RF_AF) = ((u ^ v ^ uv) & 0x10) != 0;
+
+        samuchar_t p = uv & 0xFF;
+        p ^= p >> 4;
+        p ^= p >> 2;
+        p ^= p >> 1;
+        FLAGS (RF_PF) = (~p) & 1;
       }
       break;
 
@@ -591,15 +590,14 @@ _emulate_one ()
         FLAGS (RF_CF) = u < v ? 1 : 0;
         FLAGS (RF_ZF) = uv == 0 ? 1 : 0;
         FLAGS (RF_SF) = (uv >> 31) & 1;
-        FLAGS (RF_PF)
-            = 1
-              - ((((uv & 0xFF) & 1) + ((uv & 0xFF) & 2) + ((uv & 0xFF) & 4)
-                  & ((uv & 0xFF) & 8) + ((uv & 0xFF) & 16) + ((uv & 0xFF) & 32)
-                        + ((uv & 0xFF) & 64) + ((uv & 0xFF) & 128)
-                        + ((uv & 0xFF) & 256))
-                 & 1);
         FLAGS (RF_OF) = (((u ^ v) & (u ^ uv)) & ((samuint_t)1 << 31)) != 0;
         FLAGS (RF_AF) = ((u ^ v ^ uv) & 0x10) != 0;
+
+        samuchar_t p = uv & 0xFF;
+        p ^= p >> 4;
+        p ^= p >> 2;
+        p ^= p >> 1;
+        FLAGS (RF_PF) = (~p) & 1;
       }
       break;
 

@@ -851,13 +851,13 @@ _skil_text (char *l, char *e)
 
                       if (er > 0)
                         {
-                          free (pn);
 
                           if (er == SCERR_NAME_NOT_FOUND)
                             {
                               printf ("label '%s' not found\n", pn);
                             }
 
+                          free (pn);
                           sam_exit (er);
                         }
 
@@ -1238,6 +1238,12 @@ _skil_text (char *l, char *e)
 
       if (*l == 'r' || *l == 'R')
         {
+          if (vi32b)
+            {
+              printf ("invalid use of add2\n");
+              sam_exit (1);
+            }
+
           enum SamlikeRegisters r2 = _resolve_register (l);
 
           TEXT = sam_cpu_append_insts (
@@ -1287,6 +1293,12 @@ _skil_text (char *l, char *e)
 
       if (*l == 'r' || *l == 'R')
         {
+          if (vi32b)
+            {
+              printf ("invalid use of sub2\n");
+              sam_exit (1);
+            }
+
           enum SamlikeRegisters r2 = _resolve_register (l);
 
           TEXT = sam_cpu_append_insts (
