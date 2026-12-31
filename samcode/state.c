@@ -45,6 +45,8 @@ static samuchar_t _pp_size_data_db (char *, char *);
 
 static void _pr_n (char *, size_t);
 
+static void _strip_comments (char *, char *);
+
 /**
  * buffer variables for check operations
  * buf1: used by _next_label
@@ -299,6 +301,8 @@ _sc_init_line (char *l_end)
       STATE->code = _sc_skip_wsp (l_end);
       return;
     }
+
+  _strip_comments (c, l_end);
 
   switch (STATE->cs)
     {
@@ -1629,6 +1633,52 @@ _pr_n (char *a, size_t s)
     printf ("%c", *(a + i));
 
   printf ("\n");
+}
+
+static void
+_strip_comments (char *p1, char *p2)
+{
+  samuchar_t in_str = 0;
+  samuchar_t stk = 0;
+
+  while (p1 < p2)
+    {
+      char c = *p1++;
+
+      if (c == '\"' || c == '\'')
+        {
+          if (in_str)
+            {
+              if (c == stk)
+                {
+                  in_str = 0;
+                  stk = 0;
+                }
+            }
+          else
+            {
+              in_str = 1;
+              stk = c;
+            }
+        }
+
+      if (!in_str && c == ';')
+        {
+          /**
+           * simple workaround
+           * replace everything in the comment with a space
+           * (including the semi-colon)
+           */
+
+          --p1;
+          while (p1 < p2)
+            {
+              *p1++ = ' ';
+            }
+
+          break;
+        }
+    }
 }
 
 #undef DATA
