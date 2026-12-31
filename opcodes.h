@@ -26,7 +26,9 @@ enum Opcodes
   OPC_ADDI = 18,     /* add reg, imm8 */
   OPC_ADDI2 = 19,    /* add reg, imm32 */
   OPC_SUB_R_R = 20,
-  OPC_EXIT = 21,
+  OPC_SUBI = 21,
+  OPC_SUBI2 = 22,
+  OPC_EXIT = 23,
   OPC_COUNT
 };
 
@@ -61,6 +63,8 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_addi (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_addi2 (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_subrr (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_subi (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_subi2 (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_call (samuint_t);
   SAMLIKE_API si_ret sam_opc_ret ();
   SAMLIKE_API si_ret sam_opc_exit ();

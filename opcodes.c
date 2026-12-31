@@ -255,3 +255,30 @@ sam_opc_learmmaam (samuchar_t u, samuchar_t v, samuchar_t p, samuchar_t q)
   IB.len = 5;
   return &IB;
 }
+
+SAMLIKE_API si_ret
+sam_opc_subi (samuchar_t u, samuchar_t v)
+{
+  IB.v[0] = OPC_SUBI;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+
+  IB.len = 3;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_subi2 (samuchar_t u, samuint_t v)
+{
+  IB.v[0] = OPC_SUBI2;
+
+  IB.v[1] = u;
+  IB.v[5] = v & 0xFF;
+  IB.v[4] = (v >> 8) & 0xFF;
+  IB.v[3] = (v >> 16) & 0xFF;
+  IB.v[2] = (v >> 24) & 0xFF;
+
+  IB.len = 6;
+  return &IB;
+}

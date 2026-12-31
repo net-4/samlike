@@ -10,6 +10,7 @@ enum RegisterFlags
 {
   RF_CF = 1,
   RF_ZF = 2,
+  RF_SF = 3,
   RF_COUNT
 };
 

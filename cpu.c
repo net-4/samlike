@@ -370,7 +370,7 @@ _emulate_one ()
 
         samuint_t w = uu + v;
 
-        dbg (printf ("addrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
+        dbg (printf ("addi\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
                      u, v, uu, w));
 
         if (w < uu || w < v)
@@ -400,7 +400,7 @@ _emulate_one ()
 
         samuint_t w = uu + v;
 
-        dbg (printf ("addrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
+        dbg (printf ("addi2\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
                      u, v, uu, w));
 
         if (w < uu || w < v)
@@ -429,7 +429,7 @@ _emulate_one ()
 
         samuint_t w = uu - vv;
 
-        dbg (printf ("addrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tvv = "
+        dbg (printf ("subrr\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tvv = "
                      "%d\n\t\tw = %d\n",
                      u, v, uu, vv, w));
 
@@ -441,6 +441,64 @@ _emulate_one ()
 
         if (w == 0)
           {
+            FLAGS (RF_ZF) = 1;
+          }
+
+        REG (u) = w;
+      }
+      break;
+
+    case OPC_SUBI:
+      {
+        samuint_t u = NEXT;
+        samuint_t v = NEXT;
+
+        samuint_t uu = REG (u);
+
+        samuint_t w = uu - v;
+
+        dbg (printf ("subi\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
+                     u, v, uu, w));
+
+        if (w < uu || w < v)
+          {
+            /* overflow */
+            FLAGS (RF_CF) = 1;
+          }
+
+        if (w == 0)
+          {
+            /* answer is 0 */
+            FLAGS (RF_ZF) = 1;
+          }
+
+        REG (u) = w;
+      }
+      break;
+
+    case OPC_SUBI2:
+      {
+        samuint_t u = NEXT;
+
+        struct __sam_i4 vr = _next4 ();
+        samuint_t v = _ijin (vr);
+
+        samuint_t uu = REG (u);
+
+        samuint_t w = uu - v;
+
+        dbg (printf ("subi2\t\tu = %d\n\t\tv = %d\n\t\tuu = %d\n\t\tw = %d\n",
+                     u, v, uu, w));
+
+        if (w < uu || w < v)
+          {
+            /* overflow */
+            FLAGS (RF_CF) = 1;
+          }
+
+        if (w == 0)
+          {
+            /* answer is 0 */
             FLAGS (RF_ZF) = 1;
           }
 
