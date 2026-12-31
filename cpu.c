@@ -79,24 +79,32 @@ sam_cpu_emulate (cpu_t *c)
  * - OPC_MOVI
  * - OPC_MOV_R_R
  * - OPC_MOV_R_MA
- * - OPC_MOV_R_MA_AM
  * - OPC_MOV_R_RMA
+ * - OPC_MOV_R_MA_AM
  * - OPC_MOV_R_RMA_AM
+ * - OPC_EXIT
+ * - OPC_NOP
+ * - OPC_RET
  * - OPC_LEA_R
  * - OPC_LEA_RPMA_AM
  * - OPC_LEA_RMMA_AM
  * - OPC_CALL
- * - OPC_RET
- * - OPC_NOP
- * - OPC_POP
+ * - OPC_JUMP_ABS
+ * - OPC_JZ
+ * - OPC_JNZ
+ * - OPC_POP_R
+ * - OPC_POP_R2
  * - OPC_PUSHI
  * - OPC_PUSH_R
- * - OPC_JUMP_ABS
+ * - OPC_PUSH_R2
+ * - OPC_CMP_RI
+ * - OPC_CMP_R_R
+ * - OPC_SUBI
+ * - OPC_SUBI2
+ * - OPC_SUB_R_R
  * - OPC_ADDI
  * - OPC_ADDI2
  * - OPC_ADD_R_R
- * - OPC_SUB_R_R
- * - OPC_EXIT
  */
 void
 _emulate_one ()

@@ -576,6 +576,21 @@ _skil_data (char *l, char *e)
  * - OPC_LEA_RMMA_AM
  * - OPC_CALL
  * - OPC_JUMP_ABS
+ * - OPC_JZ
+ * - OPC_JNZ
+ * - OPC_POP_R
+ * - OPC_POP_R2
+ * - OPC_PUSHI
+ * - OPC_PUSH_R
+ * - OPC_PUSH_R2
+ * - OPC_CMP_RI
+ * - OPC_CMP_R_R
+ * - OPC_SUBI
+ * - OPC_SUBI2
+ * - OPC_SUB_R_R
+ * - OPC_ADDI
+ * - OPC_ADDI2
+ * - OPC_ADD_R_R
  */
 static void
 _skil_text (char *l, char *e)
