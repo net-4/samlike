@@ -1,8 +1,14 @@
 .text:
-    mov r0, 10
+  
+  mov r5, 2147483600
+  push2 r5
+  pop2 r6
 
-l1:
-    sub r0, 1
-    cmp r0, 1
-    jnz l1
-    exit
+  mov r1, 10
+  push r1
+  pop r2
+
+  push 20
+  pop r3
+
+  exit

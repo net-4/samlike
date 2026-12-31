@@ -289,15 +289,24 @@ _emulate_one ()
       }
       break;
 
-    case OPC_POP:
+    case OPC_POP_R:
       {
-        /**
-         * pop takes no arguments
-         * pops to r0
-         * also, pops 1 byte
-         */
+        samuchar_t r = NEXT;
 
-        REG (REG_R0) = _stack_pop1 ();
+        REG (r) = _stack_pop1 ();
+      }
+      break;
+
+    case OPC_POP_R2:
+      {
+        samuchar_t r = NEXT;
+
+        assert (r < REG_COUNT);
+
+        struct __sam_i4 p4 = _stack_pop4 ();
+        samuint_t vl = _ijin (p4);
+
+        REG (r) = vl;
       }
       break;
 
@@ -308,6 +317,25 @@ _emulate_one ()
 
         assert (u < REG_COUNT);
         _stack_push1 (REG (u) & 0xFF);
+      }
+      break;
+
+    case OPC_PUSH_R2:
+      {
+        samuchar_t r = NEXT;
+
+        assert (r < REG_COUNT);
+
+        samuint_t rv = REG (r);
+        struct __sam_i4 rvi = _ispl (rv);
+
+        /**
+         * [  x  ] <-- stack top
+         * [  w  ]
+         * [  v  ]
+         * [  u  ]
+         */
+        _stack_push4 (rvi.a, rvi.b, rvi.c, rvi.d);
       }
       break;
 

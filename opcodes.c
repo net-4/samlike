@@ -108,20 +108,57 @@ sam_opc_nop ()
 }
 
 SAMLIKE_API si_ret
-sam_opc_pushr ()
+sam_opc_pushr (samuchar_t u)
 {
+  IB.v[0] = OPC_PUSH_R;
+
+  IB.v[1] = u;
+
+  IB.len = 2;
   return &IB;
 }
 
 SAMLIKE_API si_ret
-sam_opc_pushi ()
+sam_opc_pushr2 (samuchar_t u)
 {
+  IB.v[0] = OPC_PUSH_R2;
+
+  IB.v[1] = u;
+
+  IB.len = 2;
   return &IB;
 }
 
 SAMLIKE_API si_ret
-sam_opc_pop ()
+sam_opc_pushi (samuchar_t u)
 {
+  IB.v[0] = OPC_PUSHI;
+
+  IB.v[1] = u;
+
+  IB.len = 2;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_popr (samuchar_t u)
+{
+  IB.v[0] = OPC_POP_R;
+
+  IB.v[1] = u;
+
+  IB.len = 2;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_popr2 (samuchar_t u)
+{
+  IB.v[0] = OPC_POP_R2;
+
+  IB.v[1] = u;
+
+  IB.len = 2;
   return &IB;
 }
 

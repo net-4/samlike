@@ -1266,6 +1266,93 @@ _skil_text (char *l, char *e)
               sam_opc_cmpri ((samuchar_t)r1, v & 0xFF), TEXT);
         }
     }
+  else if (_str_startswith (l, "push"))
+    {
+      l += 4;
+      samuchar_t is2v = 0;
+
+      if (*l == '2')
+        {
+          l++;
+          is2v = 1;
+        }
+
+      l = _sc_skip_wsp (l);
+
+      if (*l == 'r' || *l == 'R')
+        {
+          enum SamlikeRegisters rv = _resolve_register (l);
+
+          if (is2v)
+            {
+              TEXT = sam_cpu_append_insts (sam_opc_pushr2 ((samuchar_t)rv),
+                                           TEXT);
+            }
+          else
+            {
+              TEXT = sam_cpu_append_insts (sam_opc_pushr ((samuchar_t)rv),
+                                           TEXT);
+            }
+        }
+      else
+        {
+          if (is2v)
+            {
+              /* push2 variant only takes register */
+              printf ("push2 expects register\n");
+              sam_exit (1);
+            }
+
+          char *p2 = e - 1;
+
+          while (p2 > l && isspace (*p2))
+            p2--;
+
+          samuchar_t er = 0;
+          samuint_t v = _str_makenum (l, e, &er);
+
+          if (er > 0)
+            {
+              printf ("invalid number, err: %d\n", er);
+              sam_exit (er);
+            }
+
+          if ((v >> 8) != 0)
+            {
+              printf ("number %d out of bounds\n", v);
+              sam_exit (1);
+            }
+
+          TEXT = sam_cpu_append_insts (sam_opc_pushi ((samuchar_t)(v & 0xFF)),
+                                       TEXT);
+        }
+    }
+  else if (_str_startswith (l, "pop"))
+    {
+      l += 3;
+      samuchar_t is2v = 0;
+
+      if (*l == '2')
+        {
+          l++;
+          is2v = 1;
+        }
+
+      l = _sc_skip_wsp (l);
+
+      assert (*l == 'r' || *l == 'R');
+
+      enum SamlikeRegisters rv = _resolve_register (l);
+
+      if (is2v)
+        {
+          TEXT = sam_cpu_append_insts (sam_opc_popr2 ((samuchar_t)rv), TEXT);
+        }
+      else
+        {
+          TEXT = sam_cpu_append_insts (sam_opc_popr ((samuchar_t)rv), TEXT);
+        }
+    }
 
   STATE->code = _sc_skip_wsp (e);
   dbg (printf ("state.code:(%s)\n", STATE->code));
