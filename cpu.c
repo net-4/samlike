@@ -544,8 +544,8 @@ _emulate_one ()
 
     case OPC_CMP_R_R:
       {
-        samuchar_t u = NEXT;
-        samuchar_t v = NEXT;
+        samuint_t u = NEXT;
+        samuint_t v = NEXT;
 
         u = REG (u);
         v = REG (v);
@@ -575,8 +575,8 @@ _emulate_one ()
 
     case OPC_CMP_RI:
       {
-        samuchar_t u = NEXT;
-        samuchar_t v = NEXT;
+        samuint_t u = NEXT;
+        samuint_t v = NEXT;
 
         u = REG (u);
 

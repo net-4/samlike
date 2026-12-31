@@ -40,6 +40,10 @@ static void _getline_ptrs (char *, char **, char **);
 
 static samuchar_t _pp_size_mov (char *, char *);
 static samuchar_t _pp_size_lea (char *, char *);
+static samuchar_t _pp_size_add (char *, char *);
+static samuchar_t _pp_size_sub (char *, char *);
+static samuchar_t _pp_size_pop (char *, char *);
+static samuchar_t _pp_size_push (char *, char *);
 
 static samuchar_t _pp_size_data_db (char *, char *);
 
@@ -68,13 +72,16 @@ static char *_buf3 = NULL;
 
 #define SCERR_NAME_NOT_FOUND 11
 
+static char *_str_strdup (const char *);
+
 SAMLIKE_API sc_state_t
 sc_new (char *u, const char *v, cpu_t *w)
 {
+  assert (u == v);
   sc_state_t s;
 
-  s.code = u;
-  s.code_start = v;
+  s.code = _str_strdup (u);
+  s.code_start = s.code;
   s.cpu = w;
 
   s.names = sc_names_new ();
@@ -112,7 +119,12 @@ sc_preprocess (sc_state_t *s)
 
   while (*ls != '\0')
     {
+      _strip_comments (ls, le);
       ls = _sc_skip_wsp (ls);
+
+      if (ls >= le)
+        goto skip_sec_check;
+
       dbg (printf ("ls:(%s)\n", ls));
 
       if (*ls == '.' && _next_label (ls + 1))
@@ -192,6 +204,54 @@ sc_preprocess (sc_state_t *s)
               {
                 dbg (printf ("pp[exit]: 1\n"));
                 sc += 1;
+              }
+            else if (_str_startswith (ls, "jz"))
+              {
+                dbg (printf ("pp[jz]\n"));
+                sc += 3;
+              }
+            else if (_str_startswith (ls, "jnz"))
+              {
+                dbg (printf ("pp[jnz]\n"));
+                sc += 3;
+              }
+            else if (_str_startswith (ls, "jmp"))
+              {
+                dbg (printf ("pp[jmp]\n"));
+                sc += 3;
+              }
+            else if (_str_startswith (ls, "cmp"))
+              {
+                dbg (printf ("pp[cmp]\n"));
+                sc += 3;
+              }
+            else if (_str_startswith (ls, "add"))
+              {
+                samuchar_t t = _pp_size_add (ls, le);
+                dbg (printf ("pp[add]\n"));
+
+                sc += t;
+              }
+            else if (_str_startswith (ls, "sub"))
+              {
+                samuchar_t t = _pp_size_sub (ls, le);
+                dbg (printf ("pp[sub]\n"));
+
+                sc += t;
+              }
+            else if (_str_startswith (ls, "push"))
+              {
+                samuchar_t t = _pp_size_push (ls, le);
+                dbg (printf ("pp[push]\n"));
+
+                sc += t;
+              }
+            else if (_str_startswith (ls, "pop"))
+              {
+                samuchar_t t = _pp_size_pop (ls, le);
+                dbg (printf ("pp[pop]\n"));
+
+                sc += t;
               }
           }
           break;
@@ -296,13 +356,20 @@ _sc_init_line (char *l_end)
       c = BUFFER1 + 1; /* eat ':' */
     }
 
-  if (c == l_end)
+  if (c >= l_end)
     {
       STATE->code = _sc_skip_wsp (l_end);
       return;
     }
 
   _strip_comments (c, l_end);
+  c = _sc_skip_wsp (c);
+
+  if (c >= l_end)
+    {
+      STATE->code = _sc_skip_wsp (l_end);
+      return;
+    }
 
   switch (STATE->cs)
     {
@@ -362,7 +429,7 @@ _next_label (char *c)
       char cc = *c++;
 
       if ((cc >= 'A' && cc <= 'Z') || (cc >= 'a' && cc <= 'z')
-          || (cc == '_' && cc == '$') || (cc >= '0' && cc <= '9'))
+          || (cc == '_' || cc == '$') || (cc >= '0' && cc <= '9'))
         {
           /* continue forward */
         }
@@ -1384,6 +1451,15 @@ _skil_text (char *l, char *e)
 static samuint_t
 _str_makenum (char *s, char *e, samuchar_t *err)
 {
+  if (s >= e)
+    return 0;
+
+  char *p2 = e - 1;
+
+  while (p2 > s && isspace (*p2))
+    p2--;
+
+  e = p2 + 1;
   samuint_t r = 0;
 
   while (s < e)
@@ -1549,6 +1625,36 @@ _pp_size_mov (char *s, char *e)
 }
 
 static samuchar_t
+_pp_size_add (char *u, char *v)
+{
+  if ((u + 3 < v) && *(u + 3) == '2')
+    return 6;
+
+  return 3;
+}
+
+static samuchar_t
+_pp_size_sub (char *u, char *v)
+{
+  if ((u + 3 < v) && *(u + 3) == '2')
+    return 6;
+
+  return 3;
+}
+
+static samuchar_t
+_pp_size_pop (char *u, char *v)
+{
+  return 2;
+}
+
+static samuchar_t
+_pp_size_push (char *u, char *v)
+{
+  return 2;
+}
+
+static samuchar_t
 _pp_size_lea (char *s, char *e)
 {
   s += 3; // eat lea
@@ -1679,6 +1785,21 @@ _strip_comments (char *p1, char *p2)
           break;
         }
     }
+}
+
+static char *
+_str_strdup (const char *s)
+{
+  if (!s)
+    return NULL;
+
+  size_t sl = strlen (s) + 1;
+  char *n = malloc (sl);
+
+  if (!n)
+    return NULL;
+
+  return memcpy (n, s, sl);
 }
 
 #undef DATA
