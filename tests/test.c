@@ -142,7 +142,7 @@ test2 ()
 void
 _test_fun (cpu_t *c)
 {
-  printf ("inside test fun");
+  printf ("inside test fun\n");
 }
 
 void
@@ -187,7 +187,7 @@ main (int argc, char **argv)
   ARGC = argc;
   ARGV = argv;
 
-  test2 ();
+  test3 ();
 
   return 0;
 }

@@ -205,9 +205,12 @@ sam_port_call (cpu_t *c)
   samuchar_t a = c->ports.port_reg[SPR_PORTA];
   samchar_t b = (samchar_t)c->ports.port_reg[SPR_PORTB];
 
+  dbg (printf ("a = %d\tb = %d\n", a, b));
+
   assert (a < PORTS_DIMENSION_A);
 
   port_node_t *nd = &c->ports.nodes[a];
+  assert (nd != NULL);
 
   while (b > 0)
     {
@@ -221,5 +224,12 @@ sam_port_call (cpu_t *c)
       b--;
     }
 
+  if (nd == NULL)
+    {
+      printf ("invalid module in port\n");
+      sam_exit (1);
+    }
+
+  assert (nd->f != NULL);
   nd->f (c); /* the magic line */
 }
