@@ -60,7 +60,8 @@ typedef void (*port_callback_t) (struct __sam_cpu_str *);
 
 typedef struct __sam_port_node
 {
-  const char name[32];
+  samuchar_t is_up;
+  char name[32];
   port_callback_t f;
 
   struct __sam_port_node *next;
@@ -72,6 +73,9 @@ typedef struct __sam_port_node
  * for fast key access, we define a hash table.
  * built for ~1k keys, might need to optimize when
  * demand increases
+ *
+ * as of 1 Jan 2027, the map is not integrated.
+ * NOTE: remove this note when map is integrated.
  */
 #define PI_MAP_TABLE_CAP (2048)
 #define PI_MAP_MAX_KEY_LEN (32)
@@ -93,6 +97,9 @@ typedef struct __sam_map_str
 typedef struct __sam_port_str
 {
   port_node_t nodes[PORTS_DIMENSION_A];
+  char name[PORTS_DIMENSION_A][32];
+
+  size_t nl;
 
 } sam_port_t;
 
@@ -107,6 +114,9 @@ extern "C"
   SAMLIKE_API port_callback_t sam_map_get (map_t *, const char *, size_t);
 
   SAMLIKE_API sam_port_t sam_port_new ();
+  SAMLIKE_API void sam_port_add_module (sam_port_t *, const char *);
+  SAMLIKE_API void sam_port_add_function (sam_port_t *, const char *,
+                                          const char *, port_callback_t);
 
 #if defined(__cplusplus)
 }

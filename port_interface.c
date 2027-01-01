@@ -1,6 +1,8 @@
 #include "port_interface.h"
 #include "samtypes.h"
+#include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 static void _pack_key (const char *, size_t, uint64_t[4]);
@@ -51,12 +53,32 @@ sam_map_insert (map_t *m, const char *k, size_t l, port_node_t *v)
 SAMLIKE_API port_callback_t
 sam_map_get (map_t *m, const char *k, size_t l)
 {
+  uint64_t w[4];
+  _pack_key (k, l, w);
+
+  uint64_t h = _hash_words (w);
+  size_t idx = h & (PI_MAP_TABLE_CAP - 1);
+
+  for (size_t i = 0; i < PI_MAP_TABLE_CAP; i++)
+    {
+      const map_entry_t *e = &m->slots[idx];
+
+      if (e->hash == 0)
+        return NULL;
+
+      if (e->hash == h && _keys_equal (e->key, w))
+        return e->val ? e->val->f : NULL;
+
+      idx = (idx + 1) & (PI_MAP_TABLE_CAP - 1);
+    }
+
+  return NULL;
 }
 
 static void
 _pack_key (const char *s, size_t l, uint64_t o[4])
 {
-  o[0] = o[1] = o[2] = o[3];
+  o[0] = o[1] = o[2] = o[3] = 0;
 
   if (l > PI_MAP_MAX_KEY_LEN)
     l = PI_MAP_MAX_KEY_LEN;
@@ -92,7 +114,82 @@ _mix64 (uint64_t u)
 static samuchar_t
 _keys_equal (const char k[PI_MAP_MAX_KEY_LEN], const uint64_t w[4])
 {
-  uint64_t u[64];
+  uint64_t u[4];
   memcpy (u, k, PI_MAP_MAX_KEY_LEN);
   return ((u[0] ^ w[0]) | (u[1] ^ w[1]) | (u[2] ^ w[2]) | (u[3] ^ w[3])) == 0;
+}
+
+SAMLIKE_API sam_port_t
+sam_port_new ()
+{
+  sam_port_t s = { 0 };
+  s.nl = 0;
+  return s;
+}
+
+SAMLIKE_API void
+sam_port_add_module (sam_port_t *p, const char *s)
+{
+  size_t sl = strnlen (s, 31);
+  char *d = p->name[p->nl];
+  memcpy (d, s, sl);
+  d[sl] = '\0';
+
+  p->nodes[p->nl].next = p->nodes[p->nl].prev = NULL;
+  p->nodes[p->nl].is_up = 0;
+  p->nl++;
+}
+
+SAMLIKE_API void
+sam_port_add_function (sam_port_t *p, const char *m, const char *f,
+                       port_callback_t v)
+{
+  size_t mi = 0;
+  while (mi < p->nl)
+    {
+      if (!strcmp (p->name[mi], m))
+        break;
+      mi++;
+    }
+
+  if (mi == p->nl)
+    return;
+
+  if (p->nodes[mi].is_up == 0)
+    {
+      port_node_t n;
+      n.f = v;
+      n.next = NULL;
+      n.prev = NULL;
+
+      size_t fl = strnlen (f, 31);
+      char *fd = n.name;
+      memcpy (fd, f, fl);
+      fd[fl] = '\0';
+
+      n.is_up = 1;
+      p->nodes[mi] = n;
+    }
+  else
+    {
+      port_node_t *n = malloc (sizeof (*n));
+      n->f = v;
+
+      size_t fl = strnlen (f, 31);
+      char *fd = n->name;
+      memcpy (fd, f, fl);
+      fd[fl] = '\0';
+
+      n->is_up = 1;
+      port_node_t *pn = &p->nodes[mi];
+
+      while (pn->is_up && pn->next != NULL)
+        {
+          pn = pn->next;
+        }
+
+      pn->next = n;
+      n->prev = pn;
+      n->next = NULL;
+    }
 }
