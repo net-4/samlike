@@ -124,6 +124,7 @@ sam_port_new ()
 {
   sam_port_t s = { 0 };
   s.nl = 0;
+  s.port_reg[0] = s.port_reg[1] = 0;
   return s;
 }
 

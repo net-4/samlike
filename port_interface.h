@@ -94,12 +94,21 @@ typedef struct __sam_map_str
 
 } map_t;
 
+enum SamlikePortRegisters
+{
+  SPR_PORTA,
+  SPR_PORTB,
+  SPR_PORTCOUNT,
+};
+
 typedef struct __sam_port_str
 {
   port_node_t nodes[PORTS_DIMENSION_A];
   char name[PORTS_DIMENSION_A][32];
 
   size_t nl;
+
+  samuchar_t port_reg[SPR_PORTCOUNT];
 
 } sam_port_t;
 

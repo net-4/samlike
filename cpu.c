@@ -15,6 +15,7 @@ static cpu_t *_cpu = NULL;
 #define REG(X) (CPU->reg.v[(X) - 1])
 #define MEMORY(X) (CPU->mem.v[(X)])
 #define FLAGS(X) (CPU->flag.v[(X)])
+#define PORTREG(X) (CPU->ports.port_reg[(X)])
 
 #define NEXT (CPU->mem.v[++CPU->ip])
 
@@ -630,6 +631,26 @@ _emulate_one ()
     case OPC_EXIT:
       {
         CPU->signals.stop = 1;
+      }
+      break;
+
+    case OPC_PORTA:
+      {
+        samuchar_t u = NEXT;
+        PORTREG (SPR_PORTA) = u;
+      }
+      break;
+
+    case OPC_PORTB:
+      {
+        samuchar_t u = NEXT;
+        PORTREG (SPR_PORTB) = u;
+      }
+      break;
+
+    case OPC_PCALL:
+      {
+        /* TODO */
       }
       break;
 
