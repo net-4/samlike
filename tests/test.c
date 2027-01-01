@@ -1,5 +1,6 @@
 #include "cpu.h"
 #include "opcodes.h"
+#include "port_modules/mod_sys.h"
 #include "samcode/state.h"
 #include "samlike.h"
 #include "sammem.h"
@@ -151,8 +152,7 @@ test3 ()
   char *code = _read_file (ARGV[1]);
   cpu_t c = sam_cpu_new ();
 
-  sam_port_add_module (&c.ports, "system");
-  sam_port_add_function (&c.ports, "system", "test", _test_fun);
+  sam_mod_add_system (&c);
 
   sc_state_t s = sc_new (code, (const char *)code, &c);
 

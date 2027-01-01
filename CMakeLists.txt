@@ -15,4 +15,5 @@ add_library(samlike STATIC
   samlike.h samlike.c)
 
 add_subdirectory(samcode)
+add_subdirectory(port_modules)
 add_subdirectory(tests)
