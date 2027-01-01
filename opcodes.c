@@ -367,3 +367,34 @@ sam_opc_jz (samuint_t u)
   IB.len = 3;
   return &IB;
 }
+
+SAMLIKE_API si_ret
+sam_opc_porta (samuchar_t u)
+{
+  IB.v[0] = OPC_PORTA;
+
+  IB.v[1] = u;
+
+  IB.len = 2;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_portb (samuchar_t u)
+{
+  IB.v[0] = OPC_PORTB;
+
+  IB.v[1] = u;
+
+  IB.len = 2;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_pcall ()
+{
+  IB.v[0] = OPC_PCALL;
+
+  IB.len = 1;
+  return &IB;
+}

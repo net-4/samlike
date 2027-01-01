@@ -4,6 +4,14 @@
 #include "header.h"
 #include "samtypes.h"
 
+/**
+ * after adding an instruction here:
+ * - add a generator function in this file (define it in opcodes.c)
+ * - implement it in cpu.c
+ * - add translation layer in state.c
+ * - add size determination in sc_preprocess (state.c)
+ * - test everything
+ */
 enum Opcodes
 {
   OPC_MOVI = 1,         /* mov reg, imm32 */
@@ -35,6 +43,9 @@ enum Opcodes
   OPC_CMP_RI = 27,  /* cmp reg1, imm8 */
   OPC_JNZ = 28,     /* jnz 2-byte address */
   OPC_JZ = 29,      /* jz 2-byte-address */
+  OPC_PORTA = 30,   /* porta imm8 */
+  OPC_PORTB = 31,   /* portb imm8 */
+  OPC_PCALL = 32,   /* pcall */
   OPC_COUNT
 };
 
@@ -84,6 +95,9 @@ extern "C"
   SAMLIKE_API si_ret sam_opc_pushi (samuchar_t);
   SAMLIKE_API si_ret sam_opc_popr (samuchar_t);
   SAMLIKE_API si_ret sam_opc_popr2 (samuchar_t);
+  SAMLIKE_API si_ret sam_opc_porta (samuchar_t);
+  SAMLIKE_API si_ret sam_opc_portb (samuchar_t);
+  SAMLIKE_API si_ret sam_opc_pcall ();
 
 #if defined(__cplusplus)
 }

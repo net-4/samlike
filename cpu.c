@@ -57,6 +57,8 @@ sam_cpu_new ()
   s.mem = sammem_new ();
   s.reg = sammem_reg_new ();
 
+  s.ports = sam_port_new ();
+
   return s;
 }
 

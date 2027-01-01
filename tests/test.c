@@ -135,6 +135,50 @@ test2 ()
 
   for (int i = 0; i < REG_COUNT; i++)
     printf ("%d = %d\n", i + 1, c.reg.v[i]);
+
+  free (code);
+}
+
+void
+_test_fun (cpu_t *c)
+{
+  printf ("inside test fun");
+}
+
+void
+test3 ()
+{
+  char *code = _read_file (ARGV[1]);
+  cpu_t c = sam_cpu_new ();
+
+  sam_port_add_module (&c.ports, "system");
+  sam_port_add_function (&c.ports, "system", "test", _test_fun);
+
+  sc_state_t s = sc_new (code, (const char *)code, &c);
+
+  sc_preprocess (&s);
+  sc_init ();
+
+  for (int i = 0; i < 30; i++)
+    printf ("%d  ", c.mem.v[i]);
+
+  printf ("\n");
+
+  for (int i = 0; i < s.names.v_len; i++)
+    {
+      printf ("(%s) = [%d]\n", s.names.v[i].name, s.names.v[i].v);
+    }
+
+  for (int i = 0; i < 30; i++)
+    printf ("%d ", c.mem.v[MEMORY_LOCATION_TEXT + i]);
+
+  printf ("\n======= EMULATING CPU =======\n");
+  sam_cpu_emulate (&c);
+
+  for (int i = 0; i < REG_COUNT; i++)
+    printf ("%d = %d\n", i + 1, c.reg.v[i]);
+
+  free (code);
 }
 
 int

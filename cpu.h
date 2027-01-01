@@ -3,6 +3,7 @@
 
 #include "header.h"
 #include "opcodes.h"
+#include "port_interface.h"
 #include "sammem.h"
 #include "samtypes.h"
 
@@ -31,6 +32,8 @@ typedef struct __sam_cpu_str
   flags_t flag;
 
   samuint_t ip;
+
+  sam_port_t ports;
 
   struct
   {

@@ -253,6 +253,17 @@ sc_preprocess (sc_state_t *s)
 
                 sc += t;
               }
+            else if (_str_startswith (ls, "port")) /* porta & portb */
+              {
+                dbg (printf ("pp[port%c]\n", *(ls + 4)));
+
+                sc += 2;
+              }
+            else if (_str_startswith (ls, "pcall"))
+              {
+                dbg (printf ("pp[pcall]\n"));
+                sc += 1;
+              }
           }
           break;
         case _sccs_DATA:
@@ -1450,6 +1461,38 @@ _skil_text (char *l, char *e)
         {
           TEXT = sam_cpu_append_insts (sam_opc_popr ((samuchar_t)rv), TEXT);
         }
+    }
+  else if (_str_startswith (l, "port"))
+    {
+      l += 4;
+      char ll = *l++;
+
+      l = _sc_skip_wsp (l);
+      assert (*l >= '0' && *l <= '9');
+
+      samuchar_t er = 0;
+      samuint_t lv = _str_makenum (l, e, &er);
+
+      if (er > 0)
+        {
+          printf ("invalid number, err: %d\n", er);
+          sam_exit (er);
+        }
+
+      if (ll == 'a')
+        {
+          TEXT = sam_cpu_append_insts (sam_opc_porta ((samuchar_t)(lv & 0xFF)),
+                                       TEXT);
+        }
+      else if (ll == 'b')
+        {
+          TEXT = sam_cpu_append_insts (sam_opc_portb ((samuchar_t)(lv & 0xFF)),
+                                       TEXT);
+        }
+    }
+  else if (_str_startswith (l, "pcall"))
+    {
+      TEXT = sam_cpu_append_insts (sam_opc_pcall (), TEXT);
     }
 
   STATE->code = _sc_skip_wsp (e);
