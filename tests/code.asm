@@ -2,7 +2,7 @@
   hello: db "Hello, World!", 10, 0
 
 .text:
-  mov r0, 0; address of hello
+  mov r0, hello
   call printf
 
   exit

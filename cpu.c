@@ -108,6 +108,9 @@ sam_cpu_emulate (cpu_t *c)
  * - OPC_ADDI
  * - OPC_ADDI2
  * - OPC_ADD_R_R
+ * - OPC_PORTA
+ * - OPC_PORTB
+ * - OPC_PCALL
  */
 void
 _emulate_one ()

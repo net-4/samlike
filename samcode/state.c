@@ -673,6 +673,9 @@ _skil_data (char *l, char *e)
  * - OPC_ADDI
  * - OPC_ADDI2
  * - OPC_ADD_R_R
+ * - OPC_PORTA
+ * - OPC_PORTB
+ * - OPC_PCALL
  */
 static void
 _skil_text (char *l, char *e)
@@ -887,6 +890,34 @@ _skil_text (char *l, char *e)
 
                   free (pn);
                 }
+            }
+          else
+            {
+              /* label */
+              p2 = e - 1;
+              while (p2 > p1 && isspace (*p2))
+                p2--;
+
+              samchar_t t = *(p2 + 1);
+              *(p2 + 1) = '\0';
+
+              dbg (printf ("label name:(%s)\n", p1));
+              samuchar_t er = 0;
+              samuint_t v = _sc_getname (p1, &er);
+
+              dbg (printf ("v = %d\n", v));
+
+              if (er > 0)
+                {
+                  here;
+                  printf ("label err: %d\n", er);
+                  sam_exit (er);
+                }
+
+              *(p2 + 1) = t;
+
+              TEXT = sam_cpu_append_insts (sam_opc_movi ((samuchar_t)rg, v),
+                                           TEXT);
             }
         }
     }
@@ -1674,6 +1705,10 @@ _pp_size_mov (char *s, char *e)
           else
             res = 4;
         }
+    }
+  else
+    {
+      res = 6;
     }
 
   return res;
