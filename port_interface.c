@@ -1,7 +1,11 @@
 #include "port_interface.h"
+#include "cpu.h"
+#include "header.h"
 #include "samtypes.h"
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -193,4 +197,29 @@ sam_port_add_function (sam_port_t *p, const char *m, const char *f,
       n->prev = pn;
       n->next = NULL;
     }
+}
+
+SAMLIKE_API void
+sam_port_call (cpu_t *c)
+{
+  samuchar_t a = c->ports.port_reg[SPR_PORTA];
+  samchar_t b = (samchar_t)c->ports.port_reg[SPR_PORTB];
+
+  assert (a < PORTS_DIMENSION_A);
+
+  port_node_t *nd = &c->ports.nodes[a];
+
+  while (b > 0)
+    {
+      if (nd == NULL)
+        {
+          printf ("invalid port call\n");
+          sam_exit (1);
+        }
+
+      nd = nd->next;
+      b--;
+    }
+
+  nd->f (c); /* the magic line */
 }

@@ -650,7 +650,7 @@ _emulate_one ()
 
     case OPC_PCALL:
       {
-        /* TODO */
+        sam_port_call (CPU);
       }
       break;
 

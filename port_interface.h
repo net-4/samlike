@@ -1,7 +1,3 @@
-#include "samtypes.h"
-#include <stdalign.h>
-#include <stddef.h>
-#include <stdint.h>
 #if !defined(SAMLIKE_PORT_INTERFACE_H)
 #define SAMLIKE_PORT_INTERFACE_H
 
@@ -24,6 +20,7 @@
  */
 
 #include "header.h"
+#include "samtypes.h"
 
 struct __sam_cpu_str;
 
@@ -126,6 +123,8 @@ extern "C"
   SAMLIKE_API void sam_port_add_module (sam_port_t *, const char *);
   SAMLIKE_API void sam_port_add_function (sam_port_t *, const char *,
                                           const char *, port_callback_t);
+
+  SAMLIKE_API void sam_port_call (struct __sam_cpu_str *);
 
 #if defined(__cplusplus)
 }
