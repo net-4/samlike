@@ -15,11 +15,18 @@
  */
 static void _modsys_printf (cpu_t *);
 
+/**
+ * `getchar` takes no input.
+ * it leaves the result in r0
+ */
+static void _modsys_getchar (cpu_t *);
+
 SAMLIKE_API void
 sam_mod_add_system (cpu_t *c)
 {
   sam_port_add_module (&c->ports, "system");
   sam_port_add_function (&c->ports, "system", "printf", _modsys_printf);
+  sam_port_add_function (&c->ports, "system", "getchar", _modsys_getchar);
 }
 
 static void
@@ -29,6 +36,12 @@ _modsys_printf (cpu_t *c)
 
   while (MEMORY (u) != 0)
     putchar (MEMORY (u++));
+}
+
+static void
+_modsys_getchar (cpu_t *c)
+{
+  REG (REG_R0) = (samuchar_t)getchar ();
 }
 
 #undef PORTREG
