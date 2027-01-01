@@ -102,7 +102,8 @@ extern "C"
 #endif
 
   SAMLIKE_API samuchar_t sam_map_insert (map_t *, const char *, size_t,
-                                         port_callback_t);
+                                         port_node_t *);
+
   SAMLIKE_API port_callback_t sam_map_get (map_t *, const char *, size_t);
 
   SAMLIKE_API sam_port_t sam_port_new ();
