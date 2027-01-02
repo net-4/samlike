@@ -85,6 +85,9 @@ sam_cpu_emulate (cpu_t *c)
  * - OPC_MOV_R_RMA
  * - OPC_MOV_R_MA_AM
  * - OPC_MOV_R_RMA_AM
+ * - OPC_MOV_RMA_R
+ * - OPC_MOV_RMA_AM_R
+ * - OPC_MOV_RMA_AM_I
  * - OPC_EXIT
  * - OPC_NOP
  * - OPC_RET
@@ -221,6 +224,53 @@ _emulate_one ()
             v, p, q));
 
         REG (u) = MEMORY (REG (v) + offt);
+      }
+      break;
+
+    case OPC_MOV_RMA_R:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t v = NEXT;
+
+        dbg (printf ("movrmar\n\t\tu = %d\n\t\tv = %d\n", u, v));
+
+        MEMORY (REG (u)) = REG (v);
+      }
+      break;
+
+    case OPC_MOV_RMA_AM_R:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t p = NEXT;
+        samuchar_t q = NEXT;
+
+        samuchar_t v = NEXT;
+
+        samuint_t offt = p * q;
+
+        dbg (printf (
+            "movrmaamr\n\t\tu = %d\n\t\tp = %d\n\t\tq = %d\n\t\tv = %d\n", u,
+            p, q, v));
+
+        MEMORY (REG (u) + offt) = REG (v);
+      }
+      break;
+
+    case OPC_MOV_RMA_AM_I:
+      {
+        samuchar_t u = NEXT;
+        samuchar_t p = NEXT;
+        samuchar_t q = NEXT;
+
+        samuchar_t v = NEXT;
+
+        samuint_t offt = p * q;
+
+        dbg (printf (
+            "movrmaami\n\t\tu = %d\n\t\tp = %d\n\t\tq = %d\n\t\tv = %d\n", u,
+            p, q, v));
+
+        MEMORY (REG (u) + offt) = (samuint_t)v;
       }
       break;
 

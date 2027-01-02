@@ -398,3 +398,43 @@ sam_opc_pcall ()
   IB.len = 1;
   return &IB;
 }
+
+SAMLIKE_API si_ret
+sam_opc_movrmar (samuchar_t u, samuchar_t v)
+{
+  IB.v[0] = OPC_MOV_RMA_R;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+
+  IB.len = 3;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_movrma_amr (samuchar_t u, samuchar_t v, samuchar_t w, samuchar_t x)
+{
+  IB.v[0] = OPC_MOV_RMA_AM_R;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+  IB.v[3] = w;
+  IB.v[4] = x;
+
+  IB.len = 5;
+  return &IB;
+}
+
+SAMLIKE_API si_ret
+sam_opc_movrma_ami (samuchar_t u, samuchar_t v, samuchar_t w, samuchar_t x)
+{
+  IB.v[0] = OPC_MOV_RMA_AM_I;
+
+  IB.v[1] = u;
+  IB.v[2] = v;
+  IB.v[3] = w;
+  IB.v[4] = x;
+
+  IB.len = 5;
+  return &IB;
+}

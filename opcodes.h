@@ -20,32 +20,35 @@ enum Opcodes
   OPC_MOV_R_MA_AM = 4,  /* mov reg, [addr + p(1-byte) * q(1-byte)] */
   OPC_MOV_R_RMA = 5,    /* mov reg, [%reg] */
   OPC_MOV_R_RMA_AM = 6, /* mov reg, [%reg + p(1-byte) * q(1-byte)] */
-  OPC_LEA_R = 7,        /* lea reg1, [reg2] */
-  OPC_LEA_RPMA_AM = 8,  /* lea reg1, [reg2 + p(1-byte) * q(1-byte)] */
-  OPC_LEA_RMMA_AM = 9,  /* lea reg1, [reg2 - p(1-byte) * q(1-byte)] */
-  OPC_CALL = 10,        /* call 2-byte location */
-  OPC_RET = 11,         /* ret */
-  OPC_NOP = 12,         /* nop */
-  OPC_PUSH_R = 13,      /* push reg.lowest_byte */
-  OPC_PUSH_R2 = 14,     /* push reg.all_bytes */
-  OPC_PUSHI = 15,       /* push imm8 */
-  OPC_POP_R = 16,       /* pop r.one-byte */
-  OPC_POP_R2 = 17,      /* pop r.4_bytes */
-  OPC_JUMP_ABS = 18,    /* 2-byte jump address */
-  OPC_ADD_R_R = 19,     /* add reg1, reg2 */
-  OPC_ADDI = 20,        /* add reg, imm8 */
-  OPC_ADDI2 = 21,       /* add reg, imm32 */
-  OPC_SUB_R_R = 22,
-  OPC_SUBI = 23,
-  OPC_SUBI2 = 24,
-  OPC_EXIT = 25,
-  OPC_CMP_R_R = 26, /* cmp reg1, reg2 */
-  OPC_CMP_RI = 27,  /* cmp reg1, imm8 */
-  OPC_JNZ = 28,     /* jnz 2-byte address */
-  OPC_JZ = 29,      /* jz 2-byte-address */
-  OPC_PORTA = 30,   /* porta imm8 */
-  OPC_PORTB = 31,   /* portb imm8 */
-  OPC_PCALL = 32,   /* pcall */
+  OPC_MOV_RMA_R = 7,    /* mov [%reg], reg */
+  OPC_MOV_RMA_AM_R = 8, /* mov [%reg + p(1-byte) * q(1-byte)], reg */
+  OPC_MOV_RMA_AM_I = 9, /* mov [%reg + p(1-byte) * q(1-byte)], imm8 */
+  OPC_LEA_R = 10,       /* lea reg1, [reg2] */
+  OPC_LEA_RPMA_AM = 11, /* lea reg1, [reg2 + p(1-byte) * q(1-byte)] */
+  OPC_LEA_RMMA_AM = 12, /* lea reg1, [reg2 - p(1-byte) * q(1-byte)] */
+  OPC_CALL = 13,        /* call 2-byte location */
+  OPC_RET = 14,         /* ret */
+  OPC_NOP = 15,         /* nop */
+  OPC_PUSH_R = 16,      /* push reg.lowest_byte */
+  OPC_PUSH_R2 = 17,     /* push reg.all_bytes */
+  OPC_PUSHI = 18,       /* push imm8 */
+  OPC_POP_R = 19,       /* pop r.one-byte */
+  OPC_POP_R2 = 20,      /* pop r.4_bytes */
+  OPC_JUMP_ABS = 21,    /* 2-byte jump address */
+  OPC_ADD_R_R = 22,     /* add reg1, reg2 */
+  OPC_ADDI = 23,        /* add reg, imm8 */
+  OPC_ADDI2 = 24,       /* add2 reg, imm32 */
+  OPC_SUB_R_R = 25,     /* sub reg1, reg2 */
+  OPC_SUBI = 26,        /* sub reg, imm8 */
+  OPC_SUBI2 = 27,       /* sub2 reg, imm32  */
+  OPC_EXIT = 28,        /* exit */
+  OPC_CMP_R_R = 29,     /* cmp reg1, reg2 */
+  OPC_CMP_RI = 30,      /* cmp reg1, imm8 */
+  OPC_JNZ = 31,         /* jnz 2-byte address */
+  OPC_JZ = 32,          /* jz 2-byte-address */
+  OPC_PORTA = 33,       /* porta imm8 */
+  OPC_PORTB = 34,       /* portb imm8 */
+  OPC_PCALL = 35,       /* pcall */
   OPC_COUNT
 };
 
@@ -69,6 +72,11 @@ extern "C"
                                         samuchar_t);
   SAMLIKE_API si_ret sam_opc_movrrma (samuchar_t, samuchar_t);
   SAMLIKE_API si_ret sam_opc_movrrma_am (samuchar_t, samuchar_t, samuchar_t,
+                                         samuchar_t);
+  SAMLIKE_API si_ret sam_opc_movrmar (samuchar_t, samuchar_t);
+  SAMLIKE_API si_ret sam_opc_movrma_amr (samuchar_t, samuchar_t, samuchar_t,
+                                         samuchar_t);
+  SAMLIKE_API si_ret sam_opc_movrma_ami (samuchar_t, samuchar_t, samuchar_t,
                                          samuchar_t);
   SAMLIKE_API si_ret sam_opc_lear (samuchar_t, samuint_t);
   SAMLIKE_API si_ret sam_opc_learpmaam (samuchar_t, samuchar_t, samuchar_t,
