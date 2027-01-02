@@ -32,7 +32,10 @@ sam_mod_add_system (cpu_t *c)
 static void
 _modsys_printf (cpu_t *c)
 {
+  here;
   samuint_t u = REG (REG_R0);
+
+  dbg (printf ("u = %d\nmem(u) = %d\n", u, MEMORY (u)));
 
   while (MEMORY (u) != 0)
     putchar (MEMORY (u++));

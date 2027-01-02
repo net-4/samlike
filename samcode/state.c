@@ -650,6 +650,9 @@ _skil_data (char *l, char *e)
  * - OPC_MOV_R_RMA
  * - OPC_MOV_R_MA_AM
  * - OPC_MOV_R_RMA_AM
+ * - OPC_MOV_RMA_R
+ * - OPC_MOV_RMA_AM_R
+ * - OPC_MOV_RMA_AM_I
  * - OPC_EXIT
  * - OPC_NOP
  * - OPC_RET
@@ -918,6 +921,137 @@ _skil_text (char *l, char *e)
 
               TEXT = sam_cpu_append_insts (sam_opc_movi ((samuchar_t)rg, v),
                                            TEXT);
+            }
+        }
+      else if (*p1 == '[')
+        {
+          p1 = _sc_skip_wsp (++p1);
+
+          assert (*p1 == '%');
+          p1++;
+
+          enum SamlikeRegisters rv = _resolve_register (p1);
+          samuchar_t saw_plus = 0;
+
+          while (p1 < e && *p1 != ']')
+            {
+              if (*p1 == '+')
+                {
+                  saw_plus = 1;
+                  break;
+                }
+
+              p1++;
+            }
+
+          if (saw_plus)
+            {
+              samuchar_t saw_mult = 0;
+              char *p1v = _sc_skip_wsp (++p1);
+
+              while (p1 < e && *p1 != ']')
+                {
+                  if (*p1 == '*')
+                    {
+                      saw_mult = 1;
+                      break;
+                    }
+
+                  p1++;
+                }
+
+              samuchar_t er = 0;
+              samuint_t vp = _str_makenum (p1v, p1, &er);
+              samuint_t vq = 1;
+
+              if (er > 0)
+                {
+                  printf ("invalid number, err: %d\n", er);
+                  sam_exit (er);
+                }
+
+              if (saw_mult)
+                {
+                  char *pe = p1;
+
+                  while (pe < e && *pe != ']')
+                    pe++;
+
+                  assert (*pe == ']');
+
+                  er = 0;
+                  vq = _str_makenum (p1, pe, &er);
+
+                  if (er > 0)
+                    {
+                      printf ("invalid number, err: %d\n", er);
+                      sam_exit (er);
+                    }
+                }
+
+              while (p1 < e && *p1 != ']')
+                p1++;
+
+              p1 = _sc_skip_wsp (++p1);
+
+              assert (*p1 == ',');
+              p1 = _sc_skip_wsp (++p1);
+
+              if (*p1 == 'r' || *p1 == 'R')
+                {
+                  enum SamlikeRegisters rv2 = _resolve_register (p1);
+
+                  TEXT = sam_cpu_append_insts (
+                      sam_opc_movrma_amr ((samuchar_t)rv, vp, vq,
+                                          (samuchar_t)rv2),
+                      TEXT);
+                }
+              else
+                {
+                  assert (saw_plus); /* only 1 scheme, `mov [%reg + p * q],
+                                        imm8` */
+
+                  if (*p1 >= '0' && *p1 <= '9')
+                    {
+                      samuchar_t er = 0;
+                      samuint_t v = _str_makenum (p1, e, &er);
+
+                      if (er > 0)
+                        {
+                          printf ("invalid number, err: %d\n", er);
+                          sam_exit (er);
+                        }
+
+                      TEXT = sam_cpu_append_insts (
+                          sam_opc_movrma_ami ((samuchar_t)rv, vp, vq,
+                                              (samuchar_t)(v & 0xFF)),
+                          TEXT);
+                    }
+                  else
+                    {
+                      /* for now */
+                      printf ("scheme `mov [%%reg + p * q], imm8` requires a "
+                              "1-byte immediate value. An address is 2-bytes "
+                              "long\n");
+
+                      sam_exit (1);
+                    }
+                }
+            }
+          else
+            {
+              assert (*p1 == ']');
+              p1 = _sc_skip_wsp (++p1);
+
+              assert (*p1 == ',');
+              p1 = _sc_skip_wsp (++p1);
+
+              assert (*p1 == 'r' || *p1 == 'R');
+
+              enum SamlikeRegisters rv2 = _resolve_register (p1);
+
+              TEXT = sam_cpu_append_insts (
+                  sam_opc_movrmar ((samuchar_t)rv, (samuchar_t)rv2), TEXT);
             }
         }
     }
@@ -1651,7 +1785,21 @@ _pp_size_mov (char *s, char *e)
 
   samuchar_t res = 0;
 
-  assert (*s == 'r' || *s == 'R');
+  if (*s == '[')
+    {
+      while (s < e && *s != ']')
+        {
+          if (*s == '+')
+            {
+              return 5;
+            }
+
+          s++;
+        }
+
+      return 3;
+    }
+
   char *c = _str_getnextc_withf (s, ',', e);
   c = _sc_skip_wsp (++c);
 
